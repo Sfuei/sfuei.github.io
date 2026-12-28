@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-28T14:03:58.051Z",
+ "quando": "2026-12-28T14:42:02.362Z",
  "fonti": {
   "pasolini": {
    "letti": 19,
@@ -7,18 +7,14 @@
    "gia_a_mano": 6
   },
   "monfalcone": {
-   "letti": 0,
-   "entrati": 0,
-   "gia_a_mano": 0,
-   "errore": "risposta 403",
-   "tenuti_da_ieri": 9
+   "letti": 10,
+   "entrati": 9,
+   "gia_a_mano": 4
   },
   "triestecultura": {
-   "letti": 0,
-   "entrati": 0,
-   "gia_a_mano": 0,
-   "errore": "risposta 403",
-   "tenuti_da_ieri": 3
+   "letti": 10,
+   "entrati": 3,
+   "gia_a_mano": 5
   },
   "ortoteatro": {
    "letti": 66,
@@ -26,11 +22,9 @@
    "gia_a_mano": 21
   },
   "ert": {
-   "letti": 0,
-   "entrati": 0,
-   "gia_a_mano": 0,
-   "errore": "risposta 403",
-   "tenuti_da_ieri": 20
+   "letti": 126,
+   "entrati": 20,
+   "gia_a_mano": 24
   },
   "sagrefvg": {
    "letti": 0,
@@ -63,14 +57,11 @@
    "gia_in_altra_fonte": 5
   }
  },
- "fallimenti": {
-  "monfalcone": 1,
-  "triestecultura": 1,
-  "ert": 1
- },
+ "fallimenti": {},
  "totale": 366,
- "da_controllare": 14,
+ "da_controllare": 28,
  "categorie_non_previste": [
-  "ortoteatro: Piancavallo"
+  "ortoteatro: Piancavallo",
+  "triestecultura: Concerto"
  ]
 }
