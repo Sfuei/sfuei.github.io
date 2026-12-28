@@ -4,6 +4,8 @@ Web app per eventi, posti e storie del Friuli Venezia Giulia: una mappa dove gli
 
 Online: https://sfuei.github.io/
 
+Fino al 28 dicembre 2026 il sito stava su https://brobossssssssss.github.io/sfuei/ (repository Brobossssssssss/sfuei, dove resta la storia di prima): quell'indirizzo ora rimanda qui, tenendo `?…` e `#…`.
+
 ## Com'è fatta
 
 Pagina statica, senza build. La radice del repo è il sito, pubblicato con GitHub Pages.
@@ -16,6 +18,7 @@ Pagina statica, senza build. La radice del repo è il sito, pubblicato con GitHu
 | Bacheca condivisa (pin, "ci vado", messaggi, note, voti) | `cloud.js`, `config.js`, `supabase/schema.sql` | questo repo |
 | App installabile sul telefono (icona, schermo intero, pagina «Sei senza rete») | `site.webmanifest`, `installa.js`, `sw.js`, `offline.html`, `pwa/` | questo repo; le schermate si rifanno con `strumenti/schermate-pwa.js` |
 | Mappa: tessere illustrate in file singoli | `live.js`, `map/t/`, `map/f/` | `strumenti/tessere.py` le spacchetta dai pacchetti del prototipo (lo chiama `porta.py`) |
+| Pagina di presentazione (quella dei QR stampati: l'indirizzo `/mandi/` non deve cambiare) | `mandi/` | arriva già pronta dalla cartella `online/presentazione/` del progetto: non modificarla qui |
 
 ## Aggiornare l'app
 

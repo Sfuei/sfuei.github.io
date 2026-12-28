@@ -5,6 +5,8 @@ const B = process.env.VECCHIO || 'http://localhost:8766/sfuei/';
   const p = await (await b.newContext()).newPage(); let fail = 0;
   if (!process.env.VERO) await p.route('https://sfuei.github.io/**', r => r.fulfill({ contentType: 'text/html', body: '<title>nuovo</title>' }));
   for (const [da, a] of [['', ''], ['?x=1', '?x=1'], ['#e12', '#e12'], ['#3f2c1a9e-0000-4000-8000-123456789abc', '#3f2c1a9e-0000-4000-8000-123456789abc'], ['index.html?a=b#c', '?a=b#c'], ['404.html', ''], ['mandi/', 'mandi/'], ['?utm=x#access_token=abc&refresh_token=d', '?utm=x#access_token=abc&refresh_token=d']]) {
-    await p.goto(B + da, { waitUntil: 'load' }).catch(() => {}); await p.waitForTimeout(700); const ok = p.url() === 'https://sfuei.github.io/' + a; if (!ok) fail++;
-    console.log((ok ? 'OK   ' : 'FAIL ') + (da || '(niente)') + ' -> ' + p.url()); }
+    // si guarda il primo indirizzo del sito nuovo su cui si arriva: poi l'app vera consuma il # (apre la scheda, toglie i gettoni) e l'indirizzo cambia
+    let primo = ''; const vede = f => { if (f === p.mainFrame() && !primo && f.url().startsWith('https://sfuei.github.io/')) primo = f.url(); }; p.on('framenavigated', vede);
+    await p.goto(B + da, { waitUntil: 'load' }).catch(() => {}); await p.waitForTimeout(1500); p.off('framenavigated', vede); const ok = primo === 'https://sfuei.github.io/' + a; if (!ok) fail++;
+    console.log((ok ? 'OK   ' : 'FAIL ') + (da || '(niente)') + ' -> ' + primo + (p.url() !== primo ? '   (poi: ' + p.url() + ')' : '')); }
   await b.close(); process.exitCode = fail ? 1 : 0; })();
