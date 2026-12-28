@@ -16,6 +16,7 @@ node strumenti/prove/google-a-schermo.js      # v41 a schermo col cloud.js vero:
 node strumenti/prove/link-pin-persona.js      # il link #uuid di un pin di persona apre la sua scheda da un altro telefono
 VECCHIO=https://brobossssssssss.github.io/sfuei/ VERO=1 node strumenti/prove/rimando-dal-vecchio.js   # l'indirizzo vecchio porta al nuovo tenendo percorso, ?… e #…
 node strumenti/prove/rete-che-inciampa.js     # elenco delle tessere e tessere che cadono, eventi.json che non arriva: la cartina deve comparire lo stesso (live.js insiste)
+node strumenti/prove/dove-sono.js              # v45, «dove sono?»: niente punto «tu» all'apertura, puntino e «Qui vicino» dopo il tocco, coordinate mai in memoria né verso un server, posizione negata spiegata; PC=1
 node strumenti/prove/installabile.js          # app installabile: manifest secondo Chrome, service worker, pagina «Sei senza rete», SFInstall su Android, iPhone e dentro Instagram
 ```
 
