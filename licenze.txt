@@ -2,6 +2,8 @@ sfuei usa simboli di due raccolte libere, ridisegnati sulla propria griglia (ved
 sulla mappa. Dal 22 dicembre 2026 i simboli degli eventi, le icone dei comandi, le cornici, le righe e i disegni grandi
 sono disegnati a mano apposta per sfuei (doodle.js, font/sfuei-penna.woff2, icon/penna-*.svg) e non vengono da raccolte.
 La pagina carica ancora il carattere di icone Tabler, di riserva, per le icone non ancora ridisegnate.
+La mascotte «il foglio» (dal 29 dicembre 2026: nell'apertura, quando una ricerca non trova niente e dopo aver attaccato
+qualcosa; disegni dentro app.js) è disegnata apposta per sfuei e non viene da raccolte.
 Per far girare sfuei ci sono due pulsanti che aprono WhatsApp e Telegram con un messaggio già scritto: nomi e simboli
 sono marchi dei rispettivi proprietari e servono solo a dire dove porta il pulsante (disegni dal set Tabler Icons).
 

@@ -2123,6 +2123,35 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root .timbrini button.is-0 svg{opacity:.4} :root .timbrini button.is-0 small{opacity:.6}
 :root .timbrini button:not(:nth-child(4)):active .timbrini__o{translate:1px 2px;filter:brightness(.94)}
 :root .timbrini button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+/* ============================================================
+   v48 · IL FOGLIO, la mascotte (il simbolo del logo con gli occhi). Tre momenti: apertura, niente trovato, attaccato.
+   Una per schermata, mai sulla mappa, solo quando l'app parla
+   ============================================================ */
+:root .fg{display:block;overflow:visible}
+/* niente trovato: al posto del gatto */
+:root .ill-empty.fg{width:74px;height:auto;margin:6px 0 12px 10px;rotate:-5deg}
+:root .empty .ill-empty.fg{margin:2px 0 10px 4px}
+/* apertura: apre gli occhi quando arriva «mandi!», lo guarda, poi guarda il nome; ogni tanto sbatte le palpebre */
+:root:root #intro .fg-occhi{transform-box:fill-box;transform-origin:50% 50%;animation:fg-apre .3s calc(var(--d-hi) + .14s) cubic-bezier(.3,1.6,.5,1) both,fg-batte 4.6s calc(var(--d-hi) + 1.9s) ease-in-out infinite}
+:root:root #intro .fg-occhi ellipse{animation:fg-guarda 1.7s calc(var(--d-hi) + .14s) cubic-bezier(.5,0,.2,1) both}
+:root:root #intro.is-short .fg-occhi{animation:fg-apre .26s .78s cubic-bezier(.3,1.6,.5,1) both}
+:root:root #intro.is-short .fg-occhi ellipse{animation:none}
+@keyframes fg-apre{from{transform:scaleY(0)}to{transform:none}}
+@keyframes fg-batte{0%,7%,100%{transform:none}3.5%{transform:scaleY(.08)}}
+@keyframes fg-guarda{0%,46%{transform:translate(-1.15px,-1.85px)}70%,100%{transform:none}}
+/* attaccato! */
+:root .fatto{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:2px 0 0}
+:root .fatto__m{display:block;width:82px;margin:-4px 0 0 -2px}
+:root .fatto__m .fg{width:100%;height:auto;animation:fg-salta .52s .08s cubic-bezier(.3,1.7,.5,1) both}
+:root .fatto__t{min-width:0}
+:root .fatto__t h2.sf-title{margin:0 40px 4px 0}
+:root .fatto__t p{margin:0;font:400 15px/1.4 var(--font-body);color:var(--ink);overflow-wrap:anywhere}
+:root .fatto__b{grid-column:1/-1;display:flex;gap:10px;margin-top:14px}
+:root .fatto__b .sf-btn{flex:1 1 0;min-width:0;justify-content:center}
+:root .fatto__v{grid-column:1/-1;justify-self:start;margin:10px 0 0;padding:6px 0;border:0;background:none;color:var(--ink);font:600 14px/1.2 var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:root .fatto__v:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@keyframes fg-salta{0%{transform:translateY(22px) rotate(9deg) scale(.6);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){:root .fatto__m .fg,:root:root #intro .fg-occhi,:root:root #intro .fg-occhi ellipse{animation:none}}
 
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}

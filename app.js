@@ -114,6 +114,12 @@ const KFAM = { citta: 'storia', castelli: 'storia', sacro: 'storia', musei: 'sto
 /* disegni doodle grandi: ci sono solo se la pagina carica doodle.js */
 const DD = window.SF_DOODLE || null;
 const ill = (k, cls = '') => { const v = DD && DD['ill:' + k]; return v ? `<svg class="ill ${cls}" viewBox="0 0 ${v[0]} ${v[1]}" aria-hidden="true"><path d="${v[2]}" fill="currentColor" fill-rule="evenodd"/></svg>` : ''; };
+/* v48 · il foglio, la mascotte: il simbolo del logo con gli occhi. Compare solo quando l'app parla (apertura, niente trovato,
+   attaccato): una per schermata, mai sulla mappa in mezzo ai foglietti. Disegni del thread della mascotte, solo path ed ellipse */
+const FOGLIO = { lato: ["12 6 37 47", "<path d=\"M16.74 23.42L16.61 30.64L16.73 34.04L16.7 38.8L16.87 45.25L16.87 48.99L16.96 49.6L17.14 49.73L17.62 49.83L22.38 50.13L28.5 50.3L33.58 50.66L34.11 50.61L34.25 50.33L34.37 47.27L34.33 40.06L37.18 39.94L43.98 39.81L44.23 39.67L44.38 39.36L44.41 29.74L44.27 22.93L44.1 22.44L43.82 22.3L40.74 22.26L32.24 22.42L28.16 22.58L24.08 22.82L17.28 22.77L16.83 22.81L16.66 22.93L16.61 23.25Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M36.89 43.16L36.98 43.29L36.78 50.17L36.85 50.38L37.14 50.53L37.36 50.46L38.78 49.04L44.61 42.9L44.68 42.68L44.61 42.46L44.31 42.31L42.58 42.41L37.15 42.81L36.93 42.92Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M25.82 11.48L25.45 12.14L25.24 13.21L25.28 14.24L25.49 15.3L25.87 16.25L26.42 17.19L27.13 18.01L27.95 18.62L28.63 18.91L29.69 19.14L30.7 19.19L31.77 19.04L32.72 18.69L33.66 18.15L34.47 17.45L35.06 16.63L35.48 15.63L35.72 14.59L35.79 13.57L35.67 12.49L35.39 11.51L35.07 10.83L34.61 10.24L33.8 9.63L32.81 9.17L31.82 8.9L31.07 8.84L29.99 8.99L28.71 9.47L27.45 10.14L26.6 10.71Z\" fill=\"#FF2E88\" fill-rule=\"evenodd\"/><path d=\"M21.66 27.62L21.27 28.26L20.87 29.2L20.7 29.87L20.63 30.61L20.69 31.63L20.84 32.37L21.06 33.01L21.38 33.69L21.76 34.25L22.26 34.82L22.79 35.23L23.46 35.58L24.1 35.79L24.85 35.89L25.6 35.76L25.98 35.59L26.81 35L27.54 34.19L27.94 33.54L28.34 32.61L28.56 31.54L28.58 30.42L28.41 29.34L28.03 28.32L27.37 27.47L26.56 26.86L25.57 26.42L24.84 26.28L23.76 26.33L22.78 26.64L22.16 27.06Z\" fill=\"#FFFDF8\" fill-rule=\"evenodd\"/><ellipse cx=\"23.11\" cy=\"31.82\" rx=\"1.78\" ry=\"1.96\" fill=\"#0A0A0A\"/><path d=\"M33.17 27.45L32.74 27.97L32.35 28.62L32.11 29.25L31.97 29.99L31.92 31.01L32 31.68L32.2 32.39L32.38 32.76L32.78 33.3L33.56 34.05L34.39 34.64L35.04 34.99L35.67 35.24L36.39 35.36L36.79 35.31L37.46 35.02L38.25 34.39L38.96 33.57L39.5 32.63L39.86 31.67L40.04 30.65L40 29.97L39.82 29.23L39.36 28.23L38.77 27.38L38.01 26.59L37.46 26.19L36.68 25.88L35.93 25.89L34.95 26.2L34 26.74Z\" fill=\"#FFFDF8\" fill-rule=\"evenodd\"/><ellipse cx=\"34.51\" cy=\"31.22\" rx=\"1.78\" ry=\"1.96\" fill=\"#0A0A0A\"/>"],
+  festa: ["8 0 44 54", "<g transform=\"rotate(-7 30 40)\"><path d=\"M16.74 23.42L16.61 30.64L16.73 34.04L16.7 38.8L16.87 45.25L16.87 48.99L16.96 49.6L17.14 49.73L17.62 49.83L22.38 50.13L28.5 50.3L33.58 50.66L34.11 50.61L34.25 50.33L34.37 47.27L34.33 40.06L37.18 39.94L43.98 39.81L44.23 39.67L44.38 39.36L44.41 29.74L44.27 22.93L44.1 22.44L43.82 22.3L40.74 22.26L32.24 22.42L28.16 22.58L24.08 22.82L17.28 22.77L16.83 22.81L16.66 22.93L16.61 23.25Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M36.89 43.16L36.98 43.29L36.78 50.17L36.85 50.38L37.14 50.53L37.36 50.46L38.78 49.04L44.61 42.9L44.68 42.68L44.61 42.46L44.31 42.31L42.58 42.41L37.15 42.81L36.93 42.92Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M26.22 4.78L25.85 5.44L25.64 6.51L25.68 7.54L25.89 8.6L26.27 9.55L26.82 10.49L27.53 11.31L28.35 11.92L29.03 12.21L30.09 12.44L31.1 12.49L32.17 12.34L33.12 11.99L34.06 11.45L34.87 10.75L35.46 9.93L35.88 8.93L36.12 7.89L36.19 6.87L36.07 5.79L35.79 4.81L35.47 4.13L35.01 3.54L34.2 2.93L33.21 2.47L32.22 2.2L31.47 2.14L30.39 2.29L29.11 2.77L27.85 3.44L27 4.01Z\" fill=\"#FF2E88\" fill-rule=\"evenodd\"/><path d=\"M19.88 4.43L19.8 4.67L19.88 4.92L21.06 5.83L22.41 6.54L22.71 6.54L22.96 6.36L23.06 6.07L22.96 5.78L22.3 5.27L20.36 4.27L20.09 4.27Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M41.81 3.79L40.31 4.56L39.2 5.33L39.03 5.66L39.11 5.89L39.31 6.04L39.56 6.04L40.29 5.68L41.15 5.14L42.12 4.41L42.25 4.23L42.25 4.02L42.02 3.79Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M23.28 14.23L22.06 15.29L21.1 16.38L21.03 16.59L21.18 16.89L21.39 16.96L21.61 16.89L22.81 15.83L23.77 14.72L23.77 14.48L23.52 14.23Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M38.2 14.16L38.11 14.43L38.2 14.71L39.31 15.73L40.65 16.61L40.89 16.61L41.09 16.47L41.16 16.24L41.09 16.01L39.68 14.64L38.72 13.99L38.43 13.99Z\" fill=\"#0A0A0A\" fill-rule=\"evenodd\"/><path d=\"M23.06 28.34L22.54 28.77L21.88 29.5L20.74 31.51L20.24 32.97L20.27 33.19L20.52 33.54L20.93 33.67L21.34 33.54L22.33 32.32L23.47 30.65L24.21 30.02L24.61 29.92L25.02 30.03L25.55 30.42L25.94 30.93L26.46 31.82L27.85 33.56L28.06 33.66L28.51 33.66L28.87 33.4L28.98 33.19L28.98 32.74L28.36 30.85L27.46 29.41L26.75 28.69L26.19 28.3L25.59 28.01L24.94 27.87L24.61 27.84L23.96 27.93Z\" fill=\"#FFFDF8\" fill-rule=\"evenodd\"/><path d=\"M34.43 27.7L33.89 28.11L33.2 28.84L32.03 30.86L31.55 32.35L31.69 32.78L31.85 32.94L32.28 33.08L32.71 32.94L33.71 31.72L34.87 30.04L35.56 29.51L36.01 29.39L36.36 29.5L37.01 29.99L37.9 31.18L39.37 32.83L39.72 32.95L40.08 32.83L40.21 32.7L40.33 32.34L40.3 32.16L39.63 30.3L38.78 28.87L37.85 27.91L36.99 27.41L36.01 27.22L35.03 27.4Z\" fill=\"#FFFDF8\" fill-rule=\"evenodd\"/><path d=\"M26.33 37.77L26.33 38.12L26.41 38.27L27.17 39.4L28.02 40.3L29.1 40.94L29.74 41.12L30.34 41.18L30.94 41.12L31.59 40.93L32.71 40.28L33.36 39.58L34.23 38.12L34.34 37.78L34.32 37.61L34.11 37.32L33.77 37.21L33.6 37.24L31.4 39.05L30.73 39.38L30 39.47L29.31 39.26L28.94 39.04L27.04 37.41L26.69 37.41L26.41 37.61Z\" fill=\"#FFFDF8\" fill-rule=\"evenodd\"/></g>"],
+  occhi: "<path d=\"M11.51 15.18L11.23 15.88L11.15 16.63L11.37 17.69L11.74 18.34L12.28 18.86L12.97 19.15L13.38 19.2L13.78 19.13L14.15 18.94L14.47 18.68L14.9 18.17L15.09 17.8L15.29 17.16L15.33 16.19L15.17 15.46L14.98 15.09L14.71 14.78L14.09 14.36L13.78 14.23L13.03 14.17L12.24 14.39L11.91 14.64Z\" fill=\"#FFFDF8\" fill-rule=\"evenodd\"/><ellipse cx=\"13.50\" cy=\"17.63\" rx=\"0.89\" ry=\"0.98\" fill=\"#0A0A0A\"/><path d=\"M17.24 15.03L16.9 15.69L16.78 16.43L16.86 17.18L17.22 17.84L18.05 18.55L18.73 18.87L19.22 18.92L19.55 18.85L19.91 18.64L20.64 17.82L20.95 17.14L21.05 16.74L21.08 16.4L20.92 15.7L20.4 14.75L19.87 14.23L19.52 14.03L19.13 13.95L18.73 14L18.05 14.31Z\" fill=\"#FFFDF8\" fill-rule=\"evenodd\"/><ellipse cx=\"19.20\" cy=\"17.28\" rx=\"0.89\" ry=\"0.98\" fill=\"#0A0A0A\"/>" };
+const foglio = (k, cls = '') => { const v = FOGLIO[k]; return v ? `<svg class="fg ${cls}" viewBox="${v[0]}" aria-hidden="true">${v[1]}</svg>` : ''; };
 const artOf = e => ART[e.art] || ART.panorama;
 const heart = (on, cls = '') => `<span class="hrt ${on ? 'is-on' : ''} ${cls}" aria-hidden="true">${ART.cuorepieno || ''}${ART.cuore || ''}</span>`;
 const symKey = e => { const g = e.user ? '' : (e.tag || '').toLowerCase().replace(/'/g, '’'); return isSagra(e) ? 'spiedo' : GSYM[g] || (TSYM.find(([r]) => r.test(e.t)) || [])[1] || GLATE[g] || CSYM[e.k || e.c] || 'nota'; };
@@ -303,6 +309,7 @@ async function sync() {
       return { id: m.id, t: m.body, ll: [m.lon, m.lat], u: m.profiles?.nick || 'qualcuno', uf: m.profiles?.photo || null, mine: m.author === uid, at: +new Date(m.created_at), up: vs.filter(v => v.v > 0).length, dn: vs.filter(v => v.v < 0).length, my: vs.find(v => v.who === uid)?.v || 0 }; });
     drawMarks();
     R.ok = true; boardOk();
+    if (selected && $('fatto') && byId(selected)) render(); else
     if (selected && $('sayT') && !$('sayT').value && document.activeElement !== $('sayT') && byId(selected)) open(selected, false); else if (!selected || !byId(selected)) render();
   } catch (err) { console.warn(err); boardOk(); }
 }
@@ -947,11 +954,7 @@ function open(id, move = true) {
   if ($('gone')) $('gone').onclick = () => { if (needNick()) return; if (cloud) cloud.still(id, false).then(sync, fail); toast('Grazie della segnalazione!'); };
   if ($('rep')) $('rep').onclick = () => openReport(e);
   if ($('del')) $('del').onclick = () => { if (cloud) { R.pins = R.pins.filter(x => x.id !== id); cloud.delPin(id, e.photo || null).then(sync, fail); } else { mine = mine.filter(x => x.id !== id); store.set('pins', mine); } close(); toast('Pin staccato.'); };
-  $('share').onclick = () => {
-    const url = shareUrl(e), t = `${e.t}\n${isFinite(e.e) ? span(e) + ', ' : ''}${e.p}${e.a && e.a !== e.p ? ' (' + e.a + ')' : ''}\nCi vediamo lì?`;
-    const copy = () => (navigator.clipboard?.writeText(t + '\n' + (url || gmaps(e))) ?? Promise.reject()).then(() => toast(url ? 'Invito copiato, con il link alla scheda: incollalo in chat.' : 'Invito copiato: incollalo in chat.'), () => toast('Copia non riuscita su questo dispositivo.'));
-    if (url && navigator.share) navigator.share({ title: e.t, text: t, url }).catch(err => { if (err && err.name !== 'AbortError') copy(); }); else copy();
-  };
+  $('share').onclick = () => passa(e);
 
   $('say').onsubmit = ev => { ev.preventDefault(); const t = $('sayT').value.trim(); if (!t) return;
     if (needNick()) return;
@@ -959,6 +962,27 @@ function open(id, move = true) {
     open(id, false); };
   line(e);
   if (move) focusOn(e);
+}
+/* l'invito a un evento o a un pin: il foglio di condivisione del telefono, altrimenti copia negli appunti */
+function passa(e) {
+  const url = shareUrl(e), t = `${e.t}\n${isFinite(e.e) ? span(e) + ', ' : ''}${e.p}${e.a && e.a !== e.p ? ' (' + e.a + ')' : ''}\nCi vediamo lì?`;
+  const copy = () => (navigator.clipboard?.writeText(t + '\n' + (url || gmaps(e))) ?? Promise.reject()).then(() => toast(url ? 'Invito copiato, con il link alla scheda: incollalo in chat.' : 'Invito copiato: incollalo in chat.'), () => toast('Copia non riuscita su questo dispositivo.'));
+  if (url && navigator.share) navigator.share({ title: e.t, text: t, url }).catch(err => { if (err && err.name !== 'AbortError') copy(); }); else copy();
+}
+/* v48 · «attaccato!»: il foglio festeggia e spinge a farlo girare. Sta al posto dell'avviso e della scheda intera aperta di colpo:
+   il foglietto resta scelto sulla mappa, la scheda intera si apre toccandolo o da «Guarda il foglietto» */
+function fatto(e) {
+  closeMark(); if (!wide.matches && view !== 'map') setView('map', false);
+  back = null; full = false; selected = e.id; render();
+  sheet(`<button class="sf-iconbtn sheet-x" id="x" aria-label="Chiudi"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="fatto" id="fatto"><span class="fatto__m">${foglio('festa')}</span><div class="fatto__t"><h2 class="sf-title" id="fattoT">Attaccato!</h2>
+    <p><b>${esc(e.t)}</b> è sulla mappa. Si stacca ${dayName(e.e).toLowerCase()} alle ${hm(e.e)}.</p></div>
+    <div class="fatto__b"><button class="sf-btn sf-btn--primary" id="fattoGira"><i class="ti ti-share" aria-hidden="true"></i>Fallo girare</button><button class="sf-btn" id="fattoOk">A posto così</button></div>
+    <button type="button" class="fatto__v" id="fattoVedi">Guarda il foglietto</button></div>`);
+  $('x').onclick = $('fattoOk').onclick = close;
+  $('fattoGira').onclick = () => passa(byId(selected) || e);
+  $('fattoVedi').onclick = () => { const x = byId(selected) || e; open(x.id, false); };
+  focusOn(e);
 }
 function close(stay) { const b = back; back = null; selected = null; sheet(''); line(null);
   if (b && stay !== true && !wide.matches) { setView(b.v); $('panel').scrollTop = b.y; } else render(); }
@@ -1269,7 +1293,7 @@ const lunghiBlock = rows => { const tutti = lunghiOn || !!q.trim() || rows.lengt
   return `<div class="group is-lunghi">Aperti più giorni · ${rows.length}</div><p class="sf-small lunghi-lead">Presepi, mostre, mercatini: durano più giorni, vacci quando vuoi. In cima quelli che finiscono prima.</p>${(tutti ? rows : rows.slice(0, 4)).map(row).join('')}${tutti ? '' : `<button class="sf-btn morepoi" id="moreLunghi"><i class="ti ti-chevron-down" aria-hidden="true"></i>Mostra tutti i ${rows.length}</button>`}`; };
 /* v40 · «Dagli utenti» senza niente: non è che mancano gli eventi, è che nessuno ha ancora attaccato. Lo si dice e si invita a farlo */
 const vuotoUtenti = (d, nxBtn) => { const g = when === 'now' ? 'adesso' : when === 0 ? 'oggi' : when === 1 ? 'domani' : when === 'later' ? 'i prossimi giorni' : GGL[d.getDay()] + ' ' + d.getDate();
-  return `<div class="empty sf-body is-invito">${ill('gatto', 'ill-empty')}Nessuno ha ancora attaccato niente per ${g}. Fallo tu per primo: un ritrovo, una partita, una cosa che hai visto.</div><button class="sf-btn sf-btn--primary gonext" id="goAttacca"><i class="ti ti-pin" aria-hidden="true"></i>Attacca qualcosa</button>${nxBtn.replace('sf-btn--primary ', '')}`; };
+  return `<div class="empty sf-body is-invito">${foglio('lato', 'ill-empty')}Nessuno ha ancora attaccato niente per ${g}. Fallo tu per primo: un ritrovo, una partita, una cosa che hai visto.</div><button class="sf-btn sf-btn--primary gonext" id="goAttacca"><i class="ti ti-pin" aria-hidden="true"></i>Attacca qualcosa</button>${nxBtn.replace('sf-btn--primary ', '')}`; };
 /* v41 · il riquadro dell'accesso nel Profilo. Da ospite: il pulsante e due righe su cosa arriva da Google.
    Da dentro: chi sei (nome ed email li vede solo la persona), la foto profilo, e come uscire */
 const accBlock = () => { if (!conGoogle()) return ''; const w = cloud.who();
@@ -1330,7 +1354,7 @@ function drawPanel() {
         : block(vicini ? 'Posti qui vicino' : 'Posti da vedere', vicini ? list.filter(e => !isFinite(e.e)).sort(byDist).slice(0, 5) : list.filter(e => !isFinite(e.e) && (!e.pk || e.r === 1)).slice(0, 5)) + (PLACES.length && !only ? `<button class="sf-btn morepoi" id="morePoi"><i class="ti ti-map-search" aria-hidden="true"></i>Tutti i ${PLACES.length} posti e le leggende</button>` : '')}
       ${only === 'poi' && !q.trim() && LORE.length ? `<div class="group is-lore">Si racconta in Friuli · ${LORE.length}</div><p class="sf-small lore-lead">Creature, fiabe, riti e storie che non stanno in un punto solo. Tocca un titolo per leggerla.</p>${loreBlock(LORE)}` : ''}
       ${only !== 'note' && loreHit(q).length ? `<div class="group is-lore">Si racconta in Friuli · ${loreHit(q).length}</div>${loreHit(q).map(loreCard).join('')}` : ''}
-      ${list.length || only === 'note' || loreHit(q).length ? '' : only === 'utenti' && !q.trim() ? vuotoUtenti(d, nxBtn) : nx && !q.trim() ? ill('gatto', 'ill-empty') + nxBtn : `<div class="empty sf-body">${ill('gatto', 'ill-empty')}${q.trim() ? `Niente che si chiami «${esc(q.trim())}». Controlla come l’hai scritto oppure cerca un paese. Puoi anche scrivere «stasera», «domani» o «gratis».` : ((ev.length ? '' : 'Per questo momento non ho eventi veri caricati. ') + 'Prova un altro giorno o un’altra categoria.')}</div>`}`;
+      ${list.length || only === 'note' || loreHit(q).length ? '' : only === 'utenti' && !q.trim() ? vuotoUtenti(d, nxBtn) : nx && !q.trim() ? foglio('lato', 'ill-empty') + nxBtn : `<div class="empty sf-body">${foglio('lato', 'ill-empty')}${q.trim() ? `Niente che si chiami «${esc(q.trim())}». Controlla come l’hai scritto oppure cerca un paese. Puoi anche scrivere «stasera», «domani» o «gratis».` : ((ev.length ? '' : 'Per questo momento non ho eventi veri caricati. ') + 'Prova un altro giorno o un’altra categoria.')}</div>`}`;
     wireFrom();
     if ($('tools')) { $('tools').scrollLeft = toolsX; $('tools').onscroll = () => { toolsX = $('tools').scrollLeft; }; $('tools').addEventListener('wheel', ev => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && $('tools').scrollWidth > $('tools').clientWidth) { $('tools').scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false }); }
     if ($('goAttacca')) $('goAttacca').onclick = () => startPlace('pin');
@@ -1642,7 +1666,7 @@ function pinForm(pre) {
       if (e.ph && !store.get('pins', []).some(x => x.id === e.id)) { delete e.ph; store.set('pins', mine); toast('Memoria piena: pin attaccato senza foto.'); } }
     showCat('utenti');
     if (!(e.s < range()[1] && e.e > range()[0])) { when = Math.min(6, Math.max(0, dayOff(e.s))); drawDays(); }
-    open(e.id); toast('Attaccato! Si stacca ' + dayName(e.e).toLowerCase() + ' alle ' + hm(e.e) + '.');
+    fatto(e);
   };
   if (pre) { const S = v => typeof v === 'string' ? v : ''; $('nt').value = S(pre.t).slice(0, 40); $('np').value = S(pre.np).slice(0, 60); $('nh').value = S(pre.nh).slice(0, 20); $('nx').value = S(pre.nx).slice(0, 200);
     if (S(pre.na)) { $('na').value = S(pre.na).slice(0, 80); draft.viaMia = true; } if (pre.more) $('nmore').open = true; doveDraw(); }
@@ -1734,6 +1758,8 @@ map.once('load', () => { casa(); drawPins(visible()); riordinaTutto(); if (!calm
 setInterval(() => { const n = mine.length; mine = mine.filter(e => e.e > Date.now()); if (mine.length !== n) store.set('pins', mine);
   if (selected && !byId(selected)) close(); else if (!document.activeElement?.matches?.('input,textarea')) render(); }, 30e3);
 if (DD && $('intro')) $('intro').querySelector('.intro-tag')?.insertAdjacentHTML('afterend', ill('linea', 'ill-linea'));
+/* v48 · all'apertura il simbolo apre gli occhi: è lui che dice mandi */
+$('intro')?.querySelector('.lg-tile .lg-sheet')?.insertAdjacentHTML('beforeend', '<g class="fg-occhi">' + FOGLIO.occhi + '</g>');
 /* v41 · il soprannome si riscrive sul server solo se non si sta tornando da Google: entrando in un profilo che c'è già vale il suo */
 if (cloud) { sync(); setInterval(sync, 20e3); addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   if (nick.trim()) Promise.resolve(cloud.landed).then(r => { if (!r || r.how === 'cancelled' || r.how === 'failed') cloud.nick(nick.trim()).catch(() => {}); }, () => {}); }

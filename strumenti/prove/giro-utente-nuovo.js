@@ -27,9 +27,15 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
     await A.click('.nick-ask button[type=submit]'); await A.waitForTimeout(300);
     if (await A.isVisible('#nickQ')) { ok(await A.isVisible('#nickQErr'), 'soprannome vuoto: avviso, la domanda resta'); await A.fill('#nickQ', 'prova_giro'); await A.press('#nickQ', 'Enter'); }
     await A.waitForTimeout(3500); ok(!(await A.isVisible('#nickQ')), 'domanda chiusa dopo il salvataggio'); console.log('     avviso:', JSON.stringify(await toast(A)));
-    ok(/Attaccato/.test(await toast(A)), 'il pin si attacca da solo dopo il soprannome');
+    // v46.5 · dopo l'attacco niente avviso né scheda intera: si apre la scheda piccola #fatto, che deve restare anche dopo il ritorno dal server
+    const fatto = () => A.evaluate(() => { const f = document.querySelector('#fatto'), r = f?.getBoundingClientRect(); return !!r && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight + 1 ? f.innerText.replace(/\s+/g, ' ').trim() : ''; });
+    const f1 = await fatto(); ok(/attaccato!/i.test(f1) && f1.toLowerCase().includes(T.toLowerCase()), 'il pin si attacca da solo dopo il soprannome: scheda piccola «Attaccato!» col titolo');
     await A.screenshot({ path: OUT + '2-attaccato.png' });
-    ok(await A.locator('.sf-pin__title', { hasText: T }).count() === 1, 'scheda aperta e pin con il suo titolo sulla mappa');
+    ok(await A.locator('.sf-pin__title', { hasText: T }).count() === 1, 'il pin resta scelto sulla mappa, con il suo titolo');
+    await A.waitForTimeout(4000); const salvato = await A.evaluate(async t => { const d = await SFCloud.pull(); return d.pins.filter(x => x.title === t).length; }, T);
+    ok(salvato === 1 && /attaccato!/i.test(await fatto()), 'il server l\'ha preso (' + salvato + ') e la scheda «Attaccato!» è ancora lì');
+    ok(await A.isVisible('#fattoGira') && await A.isVisible('#fattoOk') && await A.isVisible('#fattoVedi'), 'con «Fallo girare», «A posto così» e «Guarda il foglietto»');
+    await A.click('#fattoVedi'); await A.waitForTimeout(1200); ok(await A.isVisible('#share') && !(await A.isVisible('#fatto')), '«Guarda il foglietto» apre la scheda intera'); await A.screenshot({ path: OUT + '2b-foglietto.png' });
     await A.click('#x'); await A.waitForTimeout(900); await A.screenshot({ path: OUT + '3-chiusa.png' });
     ok(await miei(A) === 1, 'scheda chiusa: il pin resta da solo sulla mappa (' + await miei(A) + ')');
     { // v46 · il foglietto delle persone è rosa, più grande di un evento, con l'etichetta del titolo; toccato apre la sua scheda
