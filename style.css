@@ -2153,5 +2153,12 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 @keyframes fg-salta{0%{transform:translateY(22px) rotate(9deg) scale(.6);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){:root .fatto__m .fg,:root:root #intro .fg-occhi,:root:root #intro .fg-occhi ellipse{animation:none}}
 
+/* v46.6 · IL FOGLIO anche nel logo in alto (occhi) e vicino a «condividi» (menu sulla mappa, riquadro del Profilo) */
+:root .brand .fg-occhi{transform-box:fill-box;transform-origin:50% 50%}
+:root .spinta-m__h .spinta-fg{float:right;display:block;width:38px;margin:5px 4px 0 10px;rotate:6deg;font-style:normal}
+:root .spinta-m__h .spinta-fg .fg{width:100%;height:auto;scale:-1 1}
+:root .gira .gira__fg{flex:0 0 52px;display:block;align-self:flex-start;margin:2px 0 0 2px;rotate:-5deg;font-style:normal}
+:root .gira .gira__fg .fg{width:100%;height:auto}
+
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}

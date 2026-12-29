@@ -1375,7 +1375,7 @@ function drawPanel() {
       ${accBlock()}
       <div class="timbrini" id="conti">${[['fav', 'cuorepieno', F.n, 'preferiti'], ['pin', 'puntina', pins.length, 'pin'], ['go', 'passi', going.length, 'ci vado'], ['msg', 'fumetti', wrote, 'messaggi']].map(([k, ic, n, t]) => `<button type="button" data-k="${k}" class="${n ? '' : 'is-0'}" aria-label="${t}: ${n || 'ancora niente'}"${k === 'msg' ? ' tabindex="-1"' : ''}><span class="timbrini__o" aria-hidden="true">${ART[ic] || ''}</span>${n ? `<b aria-hidden="true">${n}</b>` : ''}<small aria-hidden="true">${t}</small></button>`).join('')}</div>
       ${posBlock()}
-      <div class="gira"><p><b>Fai girare sfuei</b><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o" id="giraO">${giraOpz()}</div></div>
+      <div class="gira"><i class="gira__fg" aria-hidden="true">${foglio('lato')}</i><p><b>Fai girare sfuei</b><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o" id="giraO">${giraOpz()}</div></div>
       ${instBlock()}
       ${privBlock()}
       <div class="group is-favs" id="gFav">${heart(true)}Preferiti · ${F.n}</div>
@@ -1760,6 +1760,7 @@ setInterval(() => { const n = mine.length; mine = mine.filter(e => e.e > Date.no
 if (DD && $('intro')) $('intro').querySelector('.intro-tag')?.insertAdjacentHTML('afterend', ill('linea', 'ill-linea'));
 /* v48 · all'apertura il simbolo apre gli occhi: è lui che dice mandi */
 $('intro')?.querySelector('.lg-tile .lg-sheet')?.insertAdjacentHTML('beforeend', '<g class="fg-occhi">' + FOGLIO.occhi + '</g>');
+document.querySelectorAll('.brand .lg-tile .lg-sheet').forEach(x => x.insertAdjacentHTML('beforeend', '<g class="fg-occhi">' + FOGLIO.occhi + '</g>'));   /* v46.6 · anche nel logo in alto */
 /* v41 · il soprannome si riscrive sul server solo se non si sta tornando da Google: entrando in un profilo che c'è già vale il suo */
 if (cloud) { sync(); setInterval(sync, 20e3); addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   if (nick.trim()) Promise.resolve(cloud.landed).then(r => { if (!r || r.how === 'cancelled' || r.how === 'failed') cloud.nick(nick.trim()).catch(() => {}); }, () => {}); }
@@ -1822,7 +1823,7 @@ if (conGoogle()) {
     if (urta()) app.classList.add('spinta-stretta'); if (urta()) app.classList.add('spinta-fitta'); };
   const mostra = k => { stato = K.includes(k) && !B[k].hidden ? k : ''; scrivi(); posa(); };
   /* i foglietti. Condividi: le strade una per una. Scarica: il pulsante dove il browser lo permette, altrimenti come si fa */
-  const giraPop = () => `<p class="spinta-m__h"><b>Manda sfuei a qualcuno</b><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o">${giraOpz()}</div>`;
+  const giraPop = () => `<p class="spinta-m__h"><b>Manda sfuei a qualcuno</b><i class="spinta-fg" aria-hidden="true">${foglio('lato')}</i><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o">${giraOpz()}</div>`;
   const instPop = () => { const pc = wide.matches, url = appUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
     return `<p class="spinta-m__h"><b>${pc ? 'Scarica sfuei' : 'Metti sfuei sul telefono'}</b><span>${pc ? 'Un’icona tra le tue app, e si apre in una finestra tutta sua. È gratis.' : 'Un’icona tra le tue app, e si apre a tutto schermo. È gratis.'}</span></p>${instCome(instStato(), 'instP')}${pc && url ? `<p class="spinta-m__n"><i class="ti ti-device-mobile" aria-hidden="true"></i><span>La vuoi sul telefono? Apri <b>${esc(url)}</b> dal telefono e tocca <b>Scarica</b>.</span></p>` : ''}`; };
   const chiudi = () => { clearTimeout(th); aperto = ''; fisso = false; menu.hidden = true; for (const x of K) B[x].setAttribute('aria-expanded', 'false'); };

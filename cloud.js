@@ -55,6 +55,46 @@ window.SFCloud = (() => {
   addEventListener('pageshow', ev => { if (!ev.persisted) return; const p = ls.get(OKEY); if (!p) return; ls.set(OKEY, null);
     try { dispatchEvent(new CustomEvent('sf-landed', { detail: { how: 'cancelled', other: false, keep: p.keep ?? null } })); } catch (e) { console.warn(e); } });
 
+  /* ---------- pulsante ufficiale di Google, senza uscire dalla pagina (29/12/2026) ----------
+     Roberto nella schermata di Google leggeva «continua su …supabase.co» e non si fidava. Col pulsante di Google
+     (Google Identity Services) la persona sceglie l'account in una finestrella, Google rende qui un gettone d'identità e
+     lo si porta a Supabase: POST /auth/v1/token?grant_type=id_token. Per un ospite si aggiunge link_identity e il suo
+     gettone, così profilo e pin restano i suoi (è ciò che fa linkIdentity con un ID token nella libreria ufficiale).
+     Lo script di Google si scarica solo quando serve disegnare il pulsante. Il nonce va a Google già passato per
+     SHA-256 (esadecimale) e a Supabase in chiaro: Supabase rifà il conto e li confronta. */
+  const GID = cfg.google || '266986694624-am68f233rfanlq30ivs5idf3c7ilu9jh.apps.googleusercontent.com';
+  const gsi = { p: null, nonce: null, used: true, keeps: new Map(), n: 0 };
+  const gsiLoad = () => gsi.p ||= new Promise((ok, no) => { if (window.google?.accounts?.id) return ok();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client?hl=it'; s.async = true;
+    s.onload = () => window.google?.accounts?.id ? ok() : no(new Error('lo script di Google non ha dato il pulsante'));
+    s.onerror = () => no(new Error('lo script di Google non arriva')); document.head.appendChild(s);
+  }).catch(err => { gsi.p = null; throw err; });
+  const hex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const landedNow = d => { try { dispatchEvent(new CustomEvent('sf-landed', { detail: d })); } catch (e) { console.warn(e); } };
+  const gsiToken = (body, token) => call('/auth/v1/token?grant_type=id_token', { method: 'POST', body: JSON.stringify(body) }, token);
+  let gsiBusy = false;
+  const gsiBack = async resp => {
+    if (gsiBusy) return; gsiBusy = true;
+    const kp = gsi.keeps.get(resp?.state) ?? null, nonce = gsi.nonce; gsi.used = true;
+    try {
+      if (!resp?.credential) throw new Error('Google non ha reso il gettone');
+      const base = { provider: 'google', id_token: resp.credential, nonce };
+      let guest = null; if (ses) { try { guest = await session(); } catch (e) { console.warn(e); } }
+      const before = guest?.uid || null; let s, other = false;
+      if (guest) {
+        try { s = await gsiToken({ ...base, link_identity: true }, guest.access_token); }
+        catch (err) {
+          /* quell'account Google ha già un suo profilo (un altro telefono, o si era usciti): si entra in quello */
+          if (err.code !== 'identity_already_exists' && !/already (been )?(linked|exists|registered)/i.test(err.message)) throw err;
+          s = await gsiToken(base); }
+      } else s = await gsiToken(base);
+      if (!s?.access_token || !s.user?.id) throw new Error('risposta senza sessione');
+      other = !!before && s.user.id !== before; keep(s);
+      landedNow({ how: before && !other ? 'linked' : 'entered', other, keep: kp, inpage: true });
+    } catch (err) { console.warn('accesso con Google:', err); landedNow({ how: 'failed', other: false, keep: kp, error: err.message, inpage: true }); }
+    finally { gsiBusy = false; }
+  };
+
   let pending = null;
   const session = () => pending ||= (async () => {
     await backP.catch(() => {});
@@ -101,6 +141,30 @@ window.SFCloud = (() => {
       } else { url = signUrl(); ls.set(OKEY, { ...o, phase: 'sign' }); }
       location.assign(url); return new Promise(() => {}); },
     landed: backP,
+    /* googleButton(el, o)  Promise<boolean>. Disegna dentro el (un contenitore vuoto) il pulsante ufficiale di Google:
+                  nero, rettangolare, «Continua con Google», grande, in italiano (scelta di Roberto del 29/12/2026).
+                  o è facoltativo: { keep, width }. keep torna nell'esito, come in login(k); width in pixel, da 200 a 400
+                  (se manca si prende la larghezza di el). Si può chiamare per più contenitori e più volte.
+                  true = il pulsante c'è. false = niente pulsante (chi guarda è già entrato, oppure lo script di Google
+                  non arriva: senza rete, bloccato): conviene tenere di riserva il pulsante di prima, che chiama login(k).
+                  La persona non lascia la pagina. L'esito arriva come evento 'sf-landed' sulla finestra, con in detail
+                  lo stesso oggetto di landed più inpage: true. how: 'linked' | 'entered' | 'failed'. Se chiude la
+                  finestrella di Google senza scegliere non arriva niente. Mentre si parla col server el ha
+                  data-google="attesa". Dopo 'linked' e 'entered' who() è già aggiornato. */
+    async googleButton(el, o = {}) {
+      if (!el || named()) return false;
+      try { await gsiLoad(); } catch (err) { console.warn('pulsante di Google:', err.message); return false; }
+      if (named()) return false;
+      const g = window.google.accounts.id;
+      if (gsi.used) { gsi.nonce = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join(''); gsi.used = false;
+        g.initialize({ client_id: GID, nonce: await hex(gsi.nonce), ux_mode: 'popup', auto_select: false,
+          callback: r => { document.querySelectorAll('[data-google]').forEach(x => { x.dataset.google = 'attesa'; });
+            gsiBack(r).finally(() => document.querySelectorAll('[data-google]').forEach(x => { x.dataset.google = 'pronto'; })); } }); }
+      const state = 'b' + (++gsi.n); gsi.keeps.set(state, o.keep ?? null);
+      const w = Math.max(200, Math.min(400, Math.round(+o.width || el.clientWidth || 300)));
+      el.textContent = ''; el.dataset.google = 'pronto';
+      g.renderButton(el, { type: 'standard', theme: 'filled_black', shape: 'rectangular', text: 'continue_with', size: 'large', logo_alignment: 'left', width: w, locale: 'it', state });
+      return true; },
     async logout() { if (!named()) return false; const s = ses; keep(null);
       try { await call('/auth/v1/logout?scope=local', { method: 'POST' }, s.access_token); } catch (err) { console.warn(err); } return true; },
     async profile() { if (!ses) return null; const s = await session();
