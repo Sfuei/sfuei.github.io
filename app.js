@@ -267,6 +267,14 @@ const dentro = () => { try { const w = conGoogle() && cloud.who(); return !!w &&
 let myFace = store.get('face', null);
 const face = (p, cls = '') => { const u = p && cloud && cloud.avatarUrl ? cloud.avatarUrl(p) : ''; return u ? `<img class="face ${cls}" src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ''; };
 document.addEventListener('error', ev => { if (ev.target && ev.target.classList && ev.target.classList.contains('face')) ev.target.remove(); }, true);   /* una foto che non si carica sparisce, resta il soprannome */
+/* v46.7 · pulsante ufficiale di Google: lo disegna Google dentro el (cloud.googleButton). riserva = il nostro pulsante, torna se Google non arriva */
+const gmonta = (el, riserva, keep, senza) => { if (!el || !cloud || !cloud.googleButton) return false;
+  const esito = ok => { if (!el.isConnected) return; el.classList.remove('is-wait'); el.hidden = !ok; if (riserva) riserva.hidden = !!ok; if (!ok && senza) senza(); };
+  el.hidden = false; el.classList.add('is-wait'); if (riserva) riserva.hidden = true;
+  let scaduto = false, risposto = false; const t = setTimeout(() => { if (!risposto) { scaduto = true; esito(false); } }, 6000);
+  Promise.resolve().then(() => cloud.googleButton(el, { keep, width: Math.max(200, Math.min(400, Math.round(el.clientWidth) || 300)) })).then(ok => !!ok, err => { console.warn(err); return false; })
+    .then(ok => { risposto = true; clearTimeout(t); if (ok) esito(true); else if (!scaduto) esito(false); });
+  return true; };
 const entra = keep => { toast('Ti porto su Google…', 6000); Promise.resolve().then(() => cloud.login(keep)).catch(err => { console.warn(err); toast('Non riesco ad aprire Google: riprova tra poco.'); }); };
 
 /* ---------- bacheca condivisa ---------- */
@@ -1245,10 +1253,10 @@ function openPrivacy() {
     ${P('Cosa non facciamo', 'Niente pubblicità. Niente tracciamento e niente statistiche su di te. Niente dati venduti o regalati a qualcuno.')}
     ${P('La tua posizione', 'Serve solo a disegnare il puntino «sei qui» e a contare i chilometri. Il conto lo fa il tuo dispositivo: la posizione non viene salvata e non viene mandata a nessuno, nemmeno a noi. La spegni quando vuoi.')}
     ${cloud ? P('Cosa teniamo', 'Solo quello che metti tu sulla mappa, perché lo vedano gli altri: pin, note, messaggi, foto, voti, i «ci vado» e il soprannome. Il punto dove attacchi un pin è pubblico: è il pin. I pin escono dalla mappa da soli quando finiscono; pin e note li stacchi quando vuoi.')
-      + P('Se entri con Google', 'Google ci dice nome, email e immagine del profilo: servono solo a riconoscerti quando torni. Gli altri vedono soltanto il soprannome e la foto che scegli tu.')
+      + P('Se entri con Google', 'Google ci dice nome, email e immagine del profilo: servono solo a riconoscerti quando torni. Gli altri vedono soltanto il soprannome e la foto che scegli tu. Il pulsante «Continua con Google» lo disegna Google: il tuo dispositivo lo scarica dai suoi server solo quando apri il Profilo o tocchi il lucchetto della foto, e solo finché non sei entrato.')
       : P('Cosa teniamo', 'In questa versione di prova pin, note e profilo restano solo su questo dispositivo. Nella versione online quello che attacchi sta su una bacheca condivisa, perché lo vedano gli altri.')}
     ${P('Sul tuo dispositivo', 'Preferiti, soprannome e il comune da cui parti stanno nella memoria del browser. Li cancelli svuotando i dati del sito.')}
-    ${cloud ? P('Chi fa funzionare l’app', 'Le pagine e la cartina arrivano da GitHub, i caratteri da Google Fonts, le icone da jsDelivr; pin e foto stanno su Supabase. Quando attacchi un pin, il punto che hai scelto va a OpenStreetMap per trovare il nome della via. Come per ogni sito, questi servizi vedono l’indirizzo internet del tuo dispositivo. La tua posizione non la riceve nessuno.') : ''}
+    ${cloud ? P('Chi fa funzionare l’app', 'Le pagine e la cartina arrivano da GitHub, i caratteri da Google Fonts, le icone da jsDelivr; pin e foto stanno su Supabase; il pulsante per entrare arriva da Google. Quando attacchi un pin, il punto che hai scelto va a OpenStreetMap per trovare il nome della via. Come per ogni sito, questi servizi vedono l’indirizzo internet del tuo dispositivo. La tua posizione non la riceve nessuno.') : ''}
     <button class="sf-btn sf-btn--primary" id="privOk">Ho capito</button></div>`);
   $('x').onclick = close; $('privOk').onclick = close;
 }
@@ -1297,7 +1305,7 @@ const vuotoUtenti = (d, nxBtn) => { const g = when === 'now' ? 'adesso' : when =
 /* v41 · il riquadro dell'accesso nel Profilo. Da ospite: il pulsante e due righe su cosa arriva da Google.
    Da dentro: chi sei (nome ed email li vede solo la persona), la foto profilo, e come uscire */
 const accBlock = () => { if (!conGoogle()) return ''; const w = cloud.who();
-  if (!w || w.anon) return `<div class="acc is-lock" id="acc"><div class="acc__chi"><button type="button" class="face is-big is-lock" id="accFace" aria-label="Foto profilo: si sblocca entrando con Google"><i class="ti ti-camera" aria-hidden="true"></i><i class="ti ti-lock" aria-hidden="true"></i></button><p class="acc__t"><b>Foto profilo e foto sui pin</b><span>Si sbloccano entrando con Google: serve solo per quello. Pin e soprannome restano i tuoi.</span></p></div><button class="sf-btn sf-btn--primary" id="accIn" type="button"><i class="ti ti-login-2" aria-hidden="true"></i>Entra con Google</button><p class="sf-small acc__n">Da Google ci arrivano solo nome, email e immagine dell’account. Li vedi solo tu: agli altri resta il soprannome, e la foto profilo la scegli tu.</p></div>`;
+  if (!w || w.anon) return `<div class="acc is-lock" id="acc"><div class="acc__chi"><button type="button" class="face is-big is-lock" id="accFace" aria-label="Foto profilo: si sblocca entrando con Google"><i class="ti ti-camera" aria-hidden="true"></i><i class="ti ti-lock" aria-hidden="true"></i></button><p class="acc__t"><b>Foto profilo e foto sui pin</b><span>Si sbloccano entrando con Google: serve solo per quello. Pin e soprannome restano i tuoi.</span></p></div><div class="gbox" id="accG" hidden></div><button class="sf-btn sf-btn--primary" id="accIn" type="button"><i class="ti ti-login-2" aria-hidden="true"></i>Entra con Google</button><p class="sf-small acc__n">Da Google ci arrivano solo nome, email e immagine dell’account. Li vedi solo tu: agli altri resta il soprannome, e la foto profilo la scegli tu.</p></div>`;
   const chi = [w.name, w.email].filter(Boolean).map(esc).join(' · ');
   return `<div class="acc is-in" id="acc"><div class="acc__chi">${face(myFace, 'is-big') || '<span class="face is-big is-none" aria-hidden="true"><i class="ti ti-user"></i></span>'}<p class="acc__t"><b>Sei dentro con Google</b>${chi ? `<span>${chi}</span>` : ''}<small>Nome ed email li vedi solo tu.</small></p></div>
       <div class="acc__foto"><label class="sf-btn ph-b"><i class="ti ti-camera" aria-hidden="true"></i>${myFace ? 'Cambia foto profilo' : 'Metti una foto profilo'}<input type="file" accept="image/*" id="avIn"></label>${myFace ? '<button class="sf-btn sf-btn--ghost" id="avX" type="button">Togli</button>' : ''}</div>
@@ -1305,7 +1313,8 @@ const accBlock = () => { if (!conGoogle()) return ''; const w = cloud.who();
 const avErr = err => { console.warn(err); if ($('acc')) $('acc').classList.remove('is-busy'); toast(err && err.code === 'no-profile' ? 'Prima scegli un soprannome, qui sopra.' : err && err.code === 'anon' ? 'Per la foto profilo entra con Google.' : 'Non sono riuscito a salvare la foto: riprova tra poco.', 4000); };
 const avFatto = (p, t) => { myFace = p || null; store.set('face', myFace); toast(t); sync(); if (view === 'me') drawPanel(); };
 const accWire = () => {
-  if ($('accIn')) $('accIn').onclick = () => entra({ vista: 'me' }); if ($('accFace')) $('accFace').onclick = () => entra({ vista: 'me' });
+  if ($('accIn')) $('accIn').onclick = () => entra({ vista: 'me' }); gmonta($('accG'), $('accIn'), { vista: 'me' });
+  if ($('accFace')) $('accFace').onclick = () => { const g = $('accG'); if (g && !g.hidden && !g.classList.contains('is-wait')) { g.classList.remove('is-qui'); void g.offsetWidth; g.classList.add('is-qui'); return toast('Tocca «Continua con Google», qui sotto.', 3500); } entra({ vista: 'me' }); };
   if ($('accOut')) $('accOut').onclick = () => { const b = $('accOut'); if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Sicuro? Tocca ancora per uscire'; setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = 'Esci'; } }, 4000); return; }
     cloud.logout().then(ok => { if (ok === false) return toast('Qui non sei entrato con Google.'); myFace = null; store.set('face', null); toast('Sei uscito. I tuoi pin restano sulla mappa: li ritrovi rientrando con Google.', 5000); sync(); render(); }, fail); };
   /* la foto profilo: ritagliata quadrata al centro e ridotta a 256 px sul dispositivo, poi caricata */
@@ -1612,7 +1621,7 @@ function pinForm(pre) {
     <label class="sf-field"><span>Cosa succede?</span><input class="sf-input" id="nt" maxlength="40" placeholder="Es. calcetto, ci manca uno"><span class="sf-err" id="ntErr" hidden><i class="ti ti-alert-triangle" aria-hidden="true"></i>Scrivi un titolo.</span></label>
     <div class="sf-field"><div class="sf-filters" id="nc" role="group" aria-label="Che cos’è">${chips.map(([k, c]) => `<button type="button" class="sf-chip c-${k} ${k === draft.cat ? 'is-on' : ''}" data-c="${k}">${csym(k)}${k === 'poi' ? 'Posto' : c.n}</button>`).join('')}</div></div>
     <div class="sf-field"><span>Quando?</span><div class="durs" id="ns">${STARTS.map(([n], i) => `<button type="button" data-i="${i}" class="${i === draft.start ? 'is-on' : ''}">${n}</button>`).join('')}</div></div>
-    ${cloud && !cloud.addPhoto ? '' : conGoogle() && !dentro() ? `<div class="sf-field"><span>Foto</span><button type="button" class="phlock" id="phEntra"><span class="phlock__i" aria-hidden="true"><i class="ti ti-camera"></i><i class="ti ti-lock"></i></span><span class="phlock__t"><b>Aggiungi una foto</b><small>Si sblocca entrando con Google: tocca qui, ci vuole un attimo. Quello che hai scritto resta.</small></span><i class="ti ti-chevron-right phlock__go" aria-hidden="true"></i></button></div>` : `<div class="sf-field"><span>Foto, se vuoi</span><div class="phbox" id="phBox"></div><span class="sf-help">Si vede sul pin, in elenco e nella scheda${cloud ? ', a tutti' : ''}.</span></div>`}
+    ${cloud && !cloud.addPhoto ? '' : conGoogle() && !dentro() ? `<div class="sf-field"><span>Foto</span><div class="phlock-w" id="phW"><button type="button" class="phlock" id="phEntra"><span class="phlock__i" aria-hidden="true"><i class="ti ti-camera"></i><i class="ti ti-lock"></i></span><span class="phlock__t"><b>Aggiungi una foto</b><small>Si sblocca entrando con Google: tocca qui, ci vuole un attimo. Quello che hai scritto resta.</small></span><i class="ti ti-chevron-right phlock__go" aria-hidden="true"></i></button><div class="gbox" id="phG" hidden></div></div></div>` : `<div class="sf-field"><span>Foto, se vuoi</span><div class="phbox" id="phBox"></div><span class="sf-help">Si vede sul pin, in elenco e nella scheda${cloud ? ', a tutti' : ''}.</span></div>`}
     <button class="sf-btn sf-btn--primary sf-btn--block" type="submit"><i class="ti ti-pin" aria-hidden="true"></i>Attacca sulla mappa</button>
     <details class="more" id="nmore"><summary><i class="ti ti-plus" aria-hidden="true"></i><span>Altro, se vuoi: durata, hashtag, due righe in più</span><small id="nsum"></small></summary>
       <div class="sf-field"><span>Quanto resta attaccato</span><div class="durs" id="nd">${DURS.map(([n, d]) => `<button type="button" data-d="${d}" class="${d === draft.dur ? 'is-on' : ''}">${n}</button>`).join('')}</div><span class="sf-help">Alla scadenza il pin si stacca da solo.</span></div>
@@ -1647,7 +1656,13 @@ function pinForm(pre) {
       im.onerror = () => { URL.revokeObjectURL(u); toast('Non riesco a leggere questa foto.'); };
       im.src = u; }; }); };
   phDraw();
-  if ($('phEntra')) $('phEntra').onclick = () => entra({ bozza: { cat: draft.cat, start: draft.start, dur: draft.dur, at: [draft.at.lng, draft.at.lat], t: $('nt').value, np: $('np').value, na: $('na').value, nh: $('nh').value, nx: $('nx').value, more: true } });
+  const bozzaOra = () => ({ cat: draft.cat, start: draft.start, dur: draft.dur, at: [draft.at.lng, draft.at.lat], t: $('nt').value, np: $('np').value, na: $('na').value, nh: $('nh').value, nx: $('nx').value, more: true });
+  pinForm.bozza = bozzaOra;
+  if ($('phEntra')) $('phEntra').onclick = () => { const W = $('phW'), g = $('phG');
+    if (W.classList.contains('is-g')) { if (g && !g.hidden && !g.classList.contains('is-wait')) { g.classList.remove('is-qui'); void g.offsetWidth; g.classList.add('is-qui'); } return; }
+    const vecchio = () => { W.classList.remove('is-g'); entra({ bozza: bozzaOra() }); };
+    if (!gmonta(g, null, { bozza: bozzaOra() }, vecchio)) return vecchio();
+    W.classList.add('is-g'); $('phEntra').querySelector('small').textContent = 'Si sblocca entrando con Google. Quello che hai scritto resta.'; g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   $('x').onclick = close;
   $('f').onsubmit = ev => { ev.preventDefault(); if (needNick()) return;
     const t = $('nt').value.trim(); if (!t) { $('nt').classList.add('is-error'); $('ntErr').hidden = false; $('nt').focus(); return; }
@@ -1779,7 +1794,8 @@ if (conGoogle()) {
       if (letto) { myFace = pf && pf.photo ? pf.photo : null; store.set('face', myFace); }
       if (letto && !pf && nick.trim()) cloud.nick(nick.trim()).catch(() => {});   /* profilo Google nuovo: prende il soprannome che la persona aveva già */
       toast((r.how === 'linked' ? 'Sei dentro con Google. Pin e soprannome sono rimasti i tuoi.' : pf && pf.nick ? 'Bentornato @' + nick + '!' : 'Sei dentro con Google.') + (r.other ? ' Quello che avevi attaccato da ospite resta sulla mappa, ma non è più tuo.' : ''), r.other ? 7000 : 4000);
-      sync(); poi(); };
+      sync(); poi();
+      if (r.inpage) { if ($('f') && $('phW') && pinForm.bozza) pinForm(pinForm.bozza()); else if (view === 'me') drawPanel(); } };   /* v46.7 · entrato dal pulsante di Google senza lasciare la pagina */
     cloud.profile().then(pf => dopo(pf, true), () => dopo(null, false)); };
   /* se landed è ancora in attesa è un ritorno da Google: niente apertura animata sopra */
   Promise.race([cloud.landed, Promise.resolve(0)]).then(v => { if (v === 0) $('intro').hidden = true; }, () => {});

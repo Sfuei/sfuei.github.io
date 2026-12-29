@@ -2160,5 +2160,17 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root .gira .gira__fg{flex:0 0 52px;display:block;align-self:flex-start;margin:2px 0 0 2px;rotate:-5deg;font-style:normal}
 :root .gira .gira__fg .fg{width:100%;height:auto}
 
+/* v46.7 · PULSANTE DI GOOGLE: il contenitore che riempie Google (dentro non si può cambiare niente) */
+:root .gbox{display:block;min-height:40px;width:100%;max-width:400px;line-height:0;color-scheme:light}
+:root .gbox.is-wait{border-radius:4px;background:rgba(10,10,10,.08)}
+:root .gbox.is-qui{animation:g-qui .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes g-qui{0%,100%{transform:none}30%{transform:translateX(-5px)}65%{transform:translateX(4px)}}
+:root .phlock-w.is-g{background:var(--field);border:2px dashed var(--ink)}
+:root .phlock-w.is-g .phlock{border:0;background:none;cursor:default;padding-bottom:8px}
+:root .phlock-w.is-g .phlock:active{translate:none}
+:root .phlock-w.is-g .phlock__go{display:none}
+:root .phlock-w .gbox{width:auto;margin:0 12px 12px 70px}
+@media (prefers-reduced-motion:reduce){:root .gbox.is-qui{animation:none}}
+
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}
