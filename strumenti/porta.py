@@ -81,13 +81,18 @@ html = once(r'<script src="lib/maplibre-gl\.js"></script>',
 # Questo pezzetto sta prima degli script: tiene a mente il clic (o Invio, Spazio, Esc) e lo ripete appena la pagina è pronta.
 # Se la grafica lo porta nel suo index.html (riconosciuto dalla scritta introPresto) qui non si aggiunge niente.
 if 'introPresto' not in html and 'id="intro"' in html:
+    # 1) il clic si segna con un attributo sull'apertura stessa: funziona dal primo istante in cui si vede, anche mentre il
+    #    browser aspetta ancora i fogli di stile (che fermano gli script della pagina ma non questo). Quando app.js parte
+    #    mette il suo el.onclick e questo attributo smette di contare da solo.
+    html = once(r'<div class="intro sf" id="intro"', '<div class="intro sf" id="intro" onclick="this.setAttribute(\'data-presto\',\'1\');this.classList.add(\'is-attesa\')"', html)
+    # 2) appena tutti gli script sono partiti, se c'era un clic (o Invio, Spazio, Esc) in sospeso lo si ripete
     html = once(r'<script src="installa\.js"></script>',
                 '<script>/* introPresto */(function(){var el=document.getElementById("intro"),q=0;if(!el)return;'
-                'function segna(){q=1;el.classList.add("is-attesa")}'
-                'function tasto(e){if(e.key==="Escape"||e.key==="Enter"||e.key===" ")segna()}'
-                'el.addEventListener("click",segna);addEventListener("keydown",tasto);'
-                'document.addEventListener("DOMContentLoaded",function(){el.removeEventListener("click",segna);removeEventListener("keydown",tasto);'
-                'el.classList.remove("is-attesa");if(q&&!el.hidden&&!el.classList.contains("is-out"))el.click()})})();</script>\n'
+                'function tasto(e){if(e.key==="Escape"||e.key==="Enter"||e.key===" "){q=1;el.classList.add("is-attesa")}}'
+                'addEventListener("keydown",tasto);'
+                'document.addEventListener("DOMContentLoaded",function(){removeEventListener("keydown",tasto);'
+                'var c=q||el.getAttribute("data-presto");el.removeAttribute("data-presto");el.classList.remove("is-attesa");'
+                'if(c&&!el.hidden&&!el.classList.contains("is-out"))el.click()})})();</script>\n'
                 '<style>#intro.is-attesa,#intro.is-attesa *{cursor:progress}</style>\n'
                 '<script src="installa.js"></script>', html)
 # Telefoni col tema scuro (Samsung Internet, Chrome): senza questa dichiarazione il browser ricolora la pagina a modo suo.
