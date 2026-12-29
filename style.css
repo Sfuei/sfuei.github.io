@@ -966,19 +966,6 @@ svg.art{width:1.15em;height:1.15em;flex:none;stroke-width:2.3;overflow:visible}
   .count{top:calc(env(safe-area-inset-top) + 169px)}
 }
 
-/* ---- v16: bollino ESEMPIO, timbro a inchiostro rosso su tutto ciò che è inventato ---- */
-.esempio{display:inline-block;vertical-align:middle;font:800 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#D4001A;background:rgba(255,255,255,.9);border:2px solid currentColor;border-radius:3px;
-  padding:4px 6px 3px;transform:rotate(-6deg);white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 0 0 2px currentColor}
-.esempio.is-big{float:right;clear:right;font-size:22px;padding:8px 12px 6px;border-width:3px;margin:16px 8px 6px 12px;transform:rotate(8deg);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 3.5px currentColor}
-.esempio.is-card{position:absolute;right:8px;top:-9px;z-index:2;font-size:13px;transform:rotate(5deg)}
-.row h3 .esempio.is-card{position:static;margin-left:8px;font-size:11px;transform:rotate(-4deg)}
-.esempio.is-mini{font-size:9px;letter-spacing:.1em;padding:2px 4px 1.5px;border-width:1.5px;transform:rotate(-2deg);box-shadow:none;margin-left:4px}
-.esempio.is-pin{position:absolute;left:50%;top:100%;z-index:3;font-size:9.5px;letter-spacing:.1em;padding:2px 4px 1.5px;border-width:1.5px;background:#fff;transform:translate(-50%,-60%) rotate(-7deg);box-shadow:none}
-.sf-pin.is-selected .esempio.is-pin{font-size:11px}
-em.es{font:800 9px/1 var(--font-body);font-style:normal;letter-spacing:.04em;color:#D4001A;background:#fff;padding:1px 2px;margin-left:2px;border-radius:2px;text-transform:none}
-.es-why{color:#A30014;margin:8px 0 0;clear:left}
-.dot.is-demo::after{content:"es.";position:absolute;left:62%;top:-1px;font:800 8.5px/1 var(--font-body);color:#D4001A;background:#fff;padding:1px 2px;border-radius:2px}
-.pn .esempio.is-card{right:10px;top:-8px}
 .me span{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;font:700 9.5px/1 var(--font-body);color:var(--ink);background:rgba(251,248,238,.92);padding:2px 5px;border-radius:2px}
 #map[data-z="6"] .me span,#map[data-z="7"] .me span,#map[data-z="8"] .me span{display:none}
 
@@ -1032,13 +1019,10 @@ em.es{font:800 9px/1 var(--font-body);font-style:normal;letter-spacing:.04em;col
 .lg-i .dot{width:30px;height:30px;cursor:default}
 .lg-dot{width:30px;height:30px;flex:none;display:grid;place-items:center}
 .lg-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#FBF8EE;box-shadow:0 0 0 2px #C2410C}
-.lg-es .esempio{margin-right:6px}
 @media (min-width:900px){.lg-g.lg-col{grid-template-columns:1fr 1fr}}
 /* correzioni al timbro */
 .stamp.in-sheet.sh-sigillo::before{box-shadow:none}
 
-.where small .esempio,.still .esempio,.note .esempio{display:inline-block;width:auto}
-.where small .esempio{margin:4px 0 0}
 .src>span{min-width:0}
 
 /* v16.1 — gruppi di eventi: mazzetto di foglietti chiari (niente quadrati neri), etichetta "sei qui" sopra i timbri */
@@ -1128,10 +1112,7 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 .actbar>*{flex:1 1 0;min-width:0;height:48px;margin:0;justify-content:center;white-space:nowrap}
 .actbar>:only-child{flex:0 1 240px;margin-left:auto}
 .actbar .sf-going svg.art{width:20px;height:20px;stroke-width:2.3}
-.actbar .sf-going em.es{align-self:flex-start;margin-top:9px}
 .sf-sheet:has(.actbar){padding-bottom:0}
-.fake-n{display:inline-flex;align-items:center;gap:3px;font:700 14px/1 var(--font-body);color:var(--ink)}
-.fake-n i{font-size:18px}
 /* timbri dei posti sulla mappa: restano piccoli da vedere, ma il dito ha circa 42 px */
 .mk .stamp::after{content:"";position:absolute;inset:-11px;border-radius:999px}
 .actbar a.sf-btn{text-decoration:none}
@@ -1187,7 +1168,6 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 .shots figcaption,.shot figcaption{font-size:12px;line-height:16px}
 .tabs button,#days button span,.days button span{font-size:12px}
 .tagsrow button small{font-size:12px}
-.row h3 .esempio.is-card{font-size:12px}
 
 /* per bambini */
 .price.kid{background:#7CE0D3;color:var(--ink);border-color:var(--ink)}
@@ -1359,8 +1339,6 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root .sf-sheet .sf-chip{font-size:15px}
 :root #cats .sf-chip.c-poi[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 :root #cats .sf-chip.c-poi[aria-pressed="true"] svg.art{color:var(--paper)}
-:root em.es{font-size:12px;padding:1px 3px}
-:root .esempio.is-mini{font-size:12px;letter-spacing:.06em}
 /* post-it dell'indirizzo: puntina al posto del nastro */
 :root .where{transform:none}
 :root .where::before{top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink);transform:none;box-shadow:0 2px 0 rgba(10,10,10,.2)}
@@ -1525,10 +1503,8 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 .dot.is-fav.is-on .hrt{font-size:25px}
 /* sul foglietto della nota: in alto a destra, il testo gli gira attorno */
 .pn-fav{position:absolute;top:3px;right:3px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--ink);font-size:25px;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
-.pn.is-demo .pn-fav{top:15px}
 .pn-fav:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
 .pn .pn-t::before{content:"";float:right;width:30px;height:24px}
-.pn.is-demo .pn-t::before{height:38px}
 /* in elenco: il cuoricino sull'angolo del quadratino o del timbro; nelle note dopo il testo */
 .hrt.on-sq{position:absolute;right:-11px;top:-11px;width:21px;height:21px;z-index:2;transform:rotate(9deg);filter:drop-shadow(1px 1.5px 0 rgba(10,10,10,.28))}
 .stamp.in-row .hrt.on-sq{right:-9px;top:-9px}

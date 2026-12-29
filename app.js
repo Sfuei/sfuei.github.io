@@ -1,5 +1,5 @@
 {
-const { H, M, day, CATS, EVENTS, NOTES, TOWNS, SRC, MARKS = [] } = SF;
+const { H, M, day, CATS, EVENTS, TOWNS, SRC } = SF;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
@@ -140,7 +140,9 @@ const loreHit = t => { const n = t.trim().toLowerCase(); if (!n || n[0] === '#')
 const PLACES = (window.SF_POI || []).map(x => ({ id: x.id, c: 'poi', t: x.t, s: 0, e: Infinity, p: x.p, a: x.a || x.p, ll: [x.lon, x.lat], d: x.d, g: 0, tag: (PC[x.k] || {}).n || x.tag, art: x.art || (PC[x.k] || {}).art, pic: x.pic, srcs: x.src, own: true,
   pk: x.k, r: x.r || 2, fur: x.fur, st: x.st, wn: x.wn, nt: x.nt, web: x.web, v: x.v, fam: KFAM[x.k] || 'storia', sh: FAM[KFAM[x.k] || 'storia'].sh, col: FAM[KFAM[x.k] || 'storia'].col }));
 if (PLACES.length) EVENTS.push(...PLACES);
-const all = () => (cloud ? EVENTS.filter(e => !e.demo).concat(R.pins) : EVENTS.concat(mine)).filter(e => e.e > Date.now());
+/* v46.11: solo cose vere: le righe non vere rimaste in data.js non entrano mai, nemmeno se il deposito condiviso non risponde */
+for (let i = EVENTS.length; i--;) if (EVENTS[i].demo) EVENTS.splice(i, 1);
+const all = () => EVENTS.concat(cloud ? R.pins : mine).filter(e => e.e > Date.now());
 const byId = id => all().find(e => e.id === id);
 const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
 const HALIAS = { '#perbambini': '#piccoli' };   // la sezione si chiama «Per i più piccoli» (Roberto, 22/12)
@@ -253,12 +255,8 @@ const agesRow = () => `<div class="ages" role="group" aria-label="Quanti anni ha
 const sagraTag = e => isSagra(e) ? `<span class="price sagra">${ART.spiedo}Sagra</span>` : '';
 const price = (e, long) => e.price ? `<span class="price ${e.price[0]}"><i class="ti ti-${PR[e.price[0]][0]}" aria-hidden="true"></i>${PR[e.price[0]][1]}${long && e.price[1] ? ' · ' + esc(e.price[1]) : ''}</span>`
   : long && !e.user && isFinite(e.e) ? '<span class="price"><i class="ti ti-help" aria-hidden="true"></i>Prezzo non indicato</span>' : '';
-const count = e => cloud ? (R.go[e.id] || 0) : e.g + (going.includes(e.id) ? 1 : 0);
-/* Regola: gli eventi e i posti sono veri; tutto ciò che è inventato per mostrare come funziona porta il bollino ESEMPIO. */
-const ES = (cls = '', t = 'Esempio') => `<span class="esempio ${cls}">${t}</span>`;
-const fakeN = e => !cloud && e.g > 0;   // presenze di esempio
-const es = e => fakeN(e) ? '<em class="es" title="Numero di esempio">es.</em>' : '';
-const notes = id => cloud ? (R.notes[id] || []) : (NOTES[id] || []).map(([u, t]) => ({ u, t, demo: true })).concat(myNotes[id] || []);
+const count = e => cloud ? (R.go[e.id] || 0) : going.includes(e.id) ? 1 : 0;
+const notes = id => cloud ? (R.notes[id] || []) : (myNotes[id] || []);
 const me = () => nick.trim() || 'tu';
 /* v41 · entrare con Google: c'è solo dove il sito lo offre. dentro() = questa persona è entrata (non è un ospite anonimo).
    La foto profilo (myFace, un percorso nel deposito) la sceglie la persona: quella di Google non si usa mai */
@@ -332,7 +330,7 @@ function drawDays() {
     (d => { d.setDate(d.getDate() + 7); return `<button class="later ${on('later') ? 'is-on' : ''}" data-w="later" aria-label="Più avanti: dal ${d.getDate()} ${MESI[d.getMonth()]} in poi"><span>poi</span><b>→</b></button>`; })(new Date(d0));
 }
 $('days').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; if (SPEC[only]) kidsAll = false; when = b.dataset.w === 'now' || b.dataset.w === 'later' ? b.dataset.w : +b.dataset.w; drawDays(); render(); listTop();
-  if (!only && !q.trim() && view === 'map' && !visible().some(e => isFinite(e.e) && !e.demo)) { const nx = nextDay(); if (nx) toast(`${when === 'now' ? 'Adesso niente in corso' : when === 'later' ? 'Più avanti ancora niente' : 'Per questo giorno ancora niente'}. ${nx.o === 'later' ? 'Guarda più avanti.' : 'Il primo è ' + nx.n + '.'}`); } };
+  if (!only && !q.trim() && view === 'map' && !visible().some(e => isFinite(e.e))) { const nx = nextDay(); if (nx) toast(`${when === 'now' ? 'Adesso niente in corso' : when === 'later' ? 'Più avanti ancora niente' : 'Per questo giorno ancora niente'}. ${nx.o === 'later' ? 'Guarda più avanti.' : 'Il primo è ' + nx.n + '.'}`); } };
 let sagreOn = false;   // il cartellino «Sagre» è in vista?
 function drawCats() {
   const chip = (k, i, n) => `<button class="sf-chip c-${k} ${!only || only === k ? 'is-on' : ''}" data-c="${k}" aria-pressed="${only === k}">${csym(k)}${n}</button>`;
@@ -345,8 +343,8 @@ const setOnly = k => { only = k || null; kidsAll = true; kidsFree = false; kidsA
   if (only) $('cats').querySelector(`[data-c="${only}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); else $('cats').scrollLeft = 0;
   if (only && only !== 'note' && !visible().length) { const nx = nextDay(); if (only === 'utenti' && !nx) return; toast(`Niente in “${SPEC[only] ? SPEC[only].n : CATS[only].n}” ${when === 'now' ? 'adesso' : when === 'later' ? 'più avanti' : 'per questo giorno'}${nx ? (nx.o === 'later' ? '. Qualcosa c’è più avanti.' : '. Il primo è ' + nx.n + '.') : ': prova un altro giorno.'}`); } };
 const nextDay = () => { if (only === 'note' || only === 'poi' || q.trim() || kidsPage()) return null; const keep = when;
-  for (const o of (typeof keep === 'number' ? [0, 1, 2, 3, 4, 5, 6].map(i => (keep + 1 + i) % 7) : [0, 1, 2, 3, 4, 5, 6])) { if (o === keep) continue; when = o; const hit = visible().some(e => isFinite(e.e) && !e.demo); if (hit) { when = keep; const d = new Date(); d.setDate(d.getDate() + o); return { o, n: o === 0 ? 'oggi' : o === 1 ? 'domani' : GGL[d.getDay()] + ' ' + d.getDate() }; } }
-  if (keep !== 'later') { when = 'later'; const hit = visible().some(e => isFinite(e.e) && !e.demo); when = keep; if (hit) return { o: 'later', n: 'più avanti' }; }
+  for (const o of (typeof keep === 'number' ? [0, 1, 2, 3, 4, 5, 6].map(i => (keep + 1 + i) % 7) : [0, 1, 2, 3, 4, 5, 6])) { if (o === keep) continue; when = o; const hit = visible().some(e => isFinite(e.e)); if (hit) { when = keep; const d = new Date(); d.setDate(d.getDate() + o); return { o, n: o === 0 ? 'oggi' : o === 1 ? 'domani' : GGL[d.getDay()] + ' ' + d.getDate() }; } }
+  if (keep !== 'later') { when = 'later'; const hit = visible().some(e => isFinite(e.e)); when = keep; if (hit) return { o: 'later', n: 'più avanti' }; }
   when = keep; return null; };
 const showCat = k => { if (!cats.has(k)) setOnly(null); };
 $('cats').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.c; setOnly(!k || only === k ? null : k); listTop(); };
@@ -557,8 +555,8 @@ function pinHtml(e) {
   const state = exp ? `<span class="sf-pin__state sf-tag">-${left(e)}'</span>`
     : live ? `<span class="sf-pin__ring"></span><span class="sf-pin__state sf-tag"><span class="sf-dot" aria-hidden="true"></span>Live</span>` : '';
   const kind = e.user && e.k ? `<span class="pin-k c-${e.k}" aria-hidden="true"></span>` : '';
-  const crowd = t >= 2 ? `<span class="pin-n"><i class="ti ti-walk" aria-hidden="true"></i>${count(e)}${es(e)}</span>` : '';
-  return `<div class="${cls}" style="--size-pin:${w}px;--size-pin-selected:${Math.max(48, w + 6)}px;font-size:${f}px">${sel ? `<span class="sf-pin__title">${esc(e.t)}</span>` : ''}${fv ? heart(true, 'pin-heart') : ''}${state}${kind}${e.ph && !fv ? `<img class="pin-ph" src="${esc(e.ph)}" alt="">` : sym(e)}${crowd}${e.demo ? ES('is-pin') : ''}${e.user && !sel ? `<span class="pin-h pin-t">${esc(e.t)}</span>` : hash(e) && !sel ? `<span class="pin-h">${esc(hash(e))}</span>` : ''}</div>`;   /* v46 · sotto il foglietto di una persona c'è il titolo */
+  const crowd = t >= 2 ? `<span class="pin-n"><i class="ti ti-walk" aria-hidden="true"></i>${count(e)}</span>` : '';
+  return `<div class="${cls}" style="--size-pin:${w}px;--size-pin-selected:${Math.max(48, w + 6)}px;font-size:${f}px">${sel ? `<span class="sf-pin__title">${esc(e.t)}</span>` : ''}${fv ? heart(true, 'pin-heart') : ''}${state}${kind}${e.ph && !fv ? `<img class="pin-ph" src="${esc(e.ph)}" alt="">` : sym(e)}${crowd}${e.user && !sel ? `<span class="pin-h pin-t">${esc(e.t)}</span>` : hash(e) && !sel ? `<span class="pin-h">${esc(hash(e))}</span>` : ''}</div>`;   /* v46 · sotto il foglietto di una persona c'è il titolo */
 }
 const isPlace = e => e.c === 'poi' && !e.user;
 /* voti ai posti nella versione condivisa: quanti dicono che vale la visita */
@@ -646,7 +644,7 @@ function drawPins(list) {
   /* v39 · due foglietti non si devono mai pestare. Dopo averli disegnati si misurano come sono davvero (bordo, ombra e testa della puntina
      compresi): se due si toccano diventano un mucchio solo, e si ridisegna. Chi sta fuori dai mucchi (scelto, preferiti, i propri) lo scosta ordina() */
   for (let giro = 0; giro < 6; giro++) {
-    const B = markers.filter(m => m._g && !m._g.place && !m._g.solo).map(m => ({ g: m._g, r: [...m.getElement().querySelectorAll('.sf-pin, .sf-cluster, .sf-pin__state, .sf-pin__title, .pin-n, .esempio')].map(x => { const r = x.getBoundingClientRect(); if (r.width < .5) return null;
+    const B = markers.filter(m => m._g && !m._g.place && !m._g.solo).map(m => ({ g: m._g, r: [...m.getElement().querySelectorAll('.sf-pin, .sf-cluster, .sf-pin__state, .sf-pin__title, .pin-n')].map(x => { const r = x.getBoundingClientRect(); if (r.width < .5) return null;
       const su = x.matches('.sf-pin') ? parseFloat(getComputedStyle(x).fontSize) * .66 + 3 : x.matches('.sf-cluster') ? 8 : 1, d = x.matches('.sf-pin, .sf-cluster') ? 8 : 1; return { l: r.left - d, t: r.top - su, r: r.right + d + 1, b: r.bottom + d }; }).filter(Boolean) }));
     const via = new Set(), tocca = (a, b) => a.r.some(p => b.r.some(o => Math.min(p.r, o.r) - Math.max(p.l, o.l) > 0 && Math.min(p.b, o.b) - Math.max(p.t, o.t) > 0));
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (via.has(a.g) || via.has(b.g) || !tocca(a, b)) continue;
@@ -700,7 +698,7 @@ function ordina() {
   /* 0 · il proprio pin e i preferiti restano fuori dai mucchi, così non spariscono dentro un numero. Se però finiscono sopra un mucchio
      o un altro pin si scostano di lato quel tanto che basta, come una puntina messa accanto: da lontano sono pochi chilometri,
      da vicino non serve più e tornano al loro posto */
-  { const PEZZI = '.sf-pin, .sf-cluster, .poi-art, .favp, .sf-pin__state, .sf-pin__title, .pin-n, .esempio', pezzi = m => [...m.getElement().querySelectorAll(PEZZI)].map(x => { const r = rc(x); return r && largo(x, r); }).filter(Boolean);
+  { const PEZZI = '.sf-pin, .sf-cluster, .poi-art, .favp, .sf-pin__state, .sf-pin__title, .pin-n', pezzi = m => [...m.getElement().querySelectorAll(PEZZI)].map(x => { const r = rc(x); return r && largo(x, r); }).filter(Boolean);
     eventi.filter(m => m._g.solo && m._g.items[0].id !== selected).forEach(m => { const id = m._g.items[0].id; m.setOffset([0, -8]); const miei = pezzi(m); if (!miei.length) return;
       const altri = eventi.filter(o => o !== m).flatMap(pezzi), prima = spinte[id] || [0, 0];
       const urto = (dx, dy) => miei.reduce((n, r) => n + altri.reduce((k, o) => k + ovl({ l: r.l + dx, t: r.t + dy, r: r.r + dx, b: r.b + dy }, o), 0), 0);
@@ -708,7 +706,7 @@ function ordina() {
       let best = [0, 0, urto(0, 0) * 10];
       GIRI.forEach(([ux, uy]) => { for (let k = 1; k <= 7; k++) { const dx = ux * k * 8, dy = uy * k * 8, c = urto(dx, dy) * 10 + Math.hypot(dx, dy) - (dx === prima[0] && dy === prima[1] ? 5 : 0); if (c < best[2]) best = [dx, dy, c]; } });
       spinte[id] = [best[0], best[1]]; m.setOffset([best[0], best[1] - 8]); }); }
-  eventi.forEach(m => m.getElement().querySelectorAll('.sf-pin, .sf-cluster, .poi-art, .favp, .sf-pin__state, .sf-pin__title, .pin-n, .esempio').forEach(x => { const r = rc(x); if (r) fermi.push({ ...largo(x, r), o: m }); }));
+  eventi.forEach(m => m.getElement().querySelectorAll('.sf-pin, .sf-cluster, .poi-art, .favp, .sf-pin__state, .sf-pin__title, .pin-n').forEach(x => { const r = rc(x); if (r) fermi.push({ ...largo(x, r), o: m }); }));
   { const d = rc(meEl), t = meEl.querySelector('span'); if (d) fermi.push(d);   /* la scritta «tu · …» sparisce se un evento le sta sopra */
     if (t) { t.style.visibility = ''; meEl.classList.remove('is-su'); let r = rc(t); const sotto = x => fermi.some(o => o.o && ovl(x, o, 1) > 0);
       if (r && sotto(r)) { meEl.classList.add('is-su'); r = rc(t); if (r && sotto(r)) { meEl.classList.remove('is-su'); t.style.visibility = 'hidden'; r = null; } }
@@ -910,11 +908,10 @@ function open(id, move = true) {
     <button class="sheet-fav ${fv ? 'is-on' : ''} ${fv && favNew === id ? 'is-new' : ''}" id="fav" aria-pressed="${fv}" aria-label="${fv ? 'Togli dai preferiti' : 'Metti nei preferiti'}">${heart(fv)}</button>
     <div class="sf-card__row"><span class="sf-cat c-${e.c}">${csym(e.c)}${CATS[e.c].n}</span>${hash(e) ? `<button class="genre hash" id="hb">${esc(hash(e))}</button>` : e.tag ? `<span class="genre">${esc(e.tag)}</span>` : ''}
     ${live ? (left(e) <= 30 ? `<span class="sf-tag">Finisce tra ${left(e)}'</span>` : `<span class="sf-tag"><span class="sf-dot" aria-hidden="true"></span>Live</span>`) : ''}</div>
-    ${isPlace(e) ? stamp(e, 'in-sheet') : ''}${e.demo ? ES('is-big') : ''}<h2 class="sf-display-l" style="margin-top:12px">${esc(e.t)}</h2>${e.fur ? `<p class="fur">par furlan: ${esc(e.fur)}</p>` : ''}
+    ${isPlace(e) ? stamp(e, 'in-sheet') : ''}<h2 class="sf-display-l" style="margin-top:12px">${esc(e.t)}</h2>${e.fur ? `<p class="fur">par furlan: ${esc(e.fur)}</p>` : ''}
     ${on && isFinite(e.e) ? `<span class="stamp-go ${fresh === id ? 'is-new' : ''}" aria-hidden="true">Ci vado!</span>` : ''}<div class="sf-label">${esc(isPlace(e) ? (e.wn || e.p) : span(e))}</div>
     ${isPlace(e) ? '' : `<div class="prices">${price(e, true)}${sagraTag(e)}${kid(e, true)}</div>`}
     ${e.pic?.f ? `<figure class="shot"><span class="sf-card__tape" aria-hidden="true"></span><img src="${esc(e.pic.f)}" alt="${esc(e.pic.cap || e.t)}" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption>${e.pic.cap ? esc(e.pic.cap) + ' · ' : ''}Foto: <a href="${esc(e.pic.pg)}" target="_blank" rel="noopener">${esc(e.pic.c)}</a></figcaption></figure>` : ''}
-    ${e.demo ? '<p class="sf-small es-why">Questo pin è inventato: serve solo a mostrare come si attacca un ritrovo.</p>' : ''}
     ${e.ph ? `<figure class="shot"><span class="sf-card__tape" aria-hidden="true"></span><img src="${esc(e.ph)}" alt="Foto di ${esc(e.t)}"><figcaption>Foto di @${esc(e.mine ? me() : e.user)}</figcaption></figure>` : ''}
     <p class="sf-body-l desc">${esc(e.d)}</p>
     ${isPlace(e) ? '' : fonteBox(e)}
@@ -932,15 +929,15 @@ function open(id, move = true) {
     ${e.user ? `<div class="src sf-meta">${face(e.mine ? myFace || e.uf : e.uf) || '<i class="ti ti-user-circle" aria-hidden="true" style="font-size:18px"></i>'}@${esc(e.mine ? me() : e.user)}</div>` : e.c === 'poi' && !(e.srcs || []).length && !e.web ? '<div class="src sf-meta"><i class="ti ti-building" aria-hidden="true" style="font-size:18px"></i>Posto consigliato</div>' : ''}
     ${isPlace(e) ? `<div class="pvote" id="pv"><b>Ci sei stato? Dagli un voto</b><div><button data-v="1" class="${pvotes[id] > 0 ? 'is-on' : ''}" aria-pressed="${pvotes[id] > 0}">${ART.voto}Vale la visita</button><button data-v="-1" class="${pvotes[id] < 0 ? 'is-on' : ''}" aria-pressed="${pvotes[id] < 0}">Si può saltare</button></div>
       <small>${cloud && cloud.votePlace ? pvText(id) : pvotes[id] ? 'Voto salvato su questo dispositivo. Nella versione condivisa i voti di tutti si sommano.' : 'Nessuno ha ancora votato questo posto: il tuo sarebbe il primo voto.'}</small></div>` : ''}
-    ${e.user && !e.mine ? `<div class="still"><p class="sf-small">È ancora così? ${cloud ? (R.still[id] || 0) : e.g + 2 + ok} ${(cloud ? (R.still[id] || 0) : 3) === 1 ? 'persona conferma' : 'persone confermano'}.${cloud ? '' : ' ' + ES('is-mini', 'numero di esempio')}</p><button class="sf-btn ${ok ? 'sf-btn--primary' : ''}" id="ok"><i class="ti ti-check" aria-hidden="true"></i>${ok ? 'Confermato' : 'C’è ancora'}</button><button class="sf-btn sf-btn--ghost" id="gone">Finito</button></div>` : ''}
-    <div class="sf-sheet__actions">${isFinite(e.e) && fakeN(e) ? `<span class="fake-n"><i class="ti ti-walk" aria-hidden="true"></i>${count(e)}</span>${ES('is-mini', 'presenze di esempio')}` : ''}
+    ${e.user && !e.mine ? `<div class="still"><p class="sf-small">È ancora così? ${cloud ? (R.still[id] || 0) : ok ? 1 : 0} ${(cloud ? (R.still[id] || 0) : ok ? 1 : 0) === 1 ? 'persona conferma' : 'persone confermano'}.</p><button class="sf-btn ${ok ? 'sf-btn--primary' : ''}" id="ok"><i class="ti ti-check" aria-hidden="true"></i>${ok ? 'Confermato' : 'C’è ancora'}</button><button class="sf-btn sf-btn--ghost" id="gone">Finito</button></div>` : ''}
+    <div class="sf-sheet__actions">
       <button class="sf-btn" id="share"><i class="ti ti-share" aria-hidden="true"></i>Invita</button><span style="flex:1"></span>
       ${e.mine ? `<button class="sf-btn sf-btn--ghost sf-btn--danger" id="del"><i class="ti ti-trash" aria-hidden="true"></i>Stacca</button>` : `<button class="sf-btn sf-btn--ghost rep-b" id="rep" type="button"><i class="ti ti-flag" aria-hidden="true"></i>Segnala</button>`}</div>
     <div class="wall"><h3 class="sf-headline">Bacheca</h3>
-      ${ns.length ? ns.map(n => `<div class="note"><b>${face(n.f)}@${esc(n.u)}</b>${n.demo ? ES('is-mini', 'messaggio di esempio') : ''}<p>${esc(n.t)}</p></div>`).join('') : `<p class="sf-small" style="color:var(--text-secondary);margin:0">Ancora nessun messaggio. Scrivi il primo.</p>`}
+      ${ns.length ? ns.map(n => `<div class="note"><b>${face(n.f)}@${esc(n.u)}</b><p>${esc(n.t)}</p></div>`).join('') : `<p class="sf-small" style="color:var(--text-secondary);margin:0">Ancora nessun messaggio. Scrivi il primo.</p>`}
       <form class="say" id="say"><input class="sf-input" id="sayT" maxlength="120" placeholder="Scrivi sulla bacheca" aria-label="Scrivi sulla bacheca"><button class="sf-btn sf-btn--primary" aria-label="Attacca il messaggio"><i class="ti ti-send" aria-hidden="true"></i></button></form>
     </div>
-    <div class="actbar">${isFinite(e.e) ? `<button class="sf-going ${on ? 'is-on' : ''}" id="go"><i class="ti ti-walk" aria-hidden="true"></i>${on ? 'Ci vai' : 'Ci vado'}${count(e) ? ` <b>${count(e)}</b>${es(e)}` : ''}</button>` : isPlace(e) && e.pk !== 'memoria' ? `<button class="sf-going ${pvotes[id] > 0 ? 'is-on' : ''}" id="pvq" aria-pressed="${pvotes[id] > 0}">${ART.voto}Vale la visita</button>` : ''}<a class="sf-btn sf-btn--primary" href="${gmaps(e)}" target="_blank" rel="noopener"><i class="ti ti-route" aria-hidden="true"></i>Portami lì</a></div>`, same);
+    <div class="actbar">${isFinite(e.e) ? `<button class="sf-going ${on ? 'is-on' : ''}" id="go"><i class="ti ti-walk" aria-hidden="true"></i>${on ? 'Ci vai' : 'Ci vado'}${count(e) ? ` <b>${count(e)}</b>` : ''}</button>` : isPlace(e) && e.pk !== 'memoria' ? `<button class="sf-going ${pvotes[id] > 0 ? 'is-on' : ''}" id="pvq" aria-pressed="${pvotes[id] > 0}">${ART.voto}Vale la visita</button>` : ''}<a class="sf-btn sf-btn--primary" href="${gmaps(e)}" target="_blank" rel="noopener"><i class="ti ti-route" aria-hidden="true"></i>Portami lì</a></div>`, same);
   $('x').onclick = close;
   $('fav').onclick = () => { const now = setFav(e); open(id, false); toast(now ? 'Nei preferiti. Li ritrovi tutti nel Profilo.' : 'Tolto dai preferiti.'); };
   document.querySelectorAll('.sf-sheet [data-near]').forEach(b => { b.onclick = () => { const t = byId(b.dataset.near); if (!t) return; showDay(t); open(t.id); }; });
@@ -1041,8 +1038,8 @@ function openLegend() {
       <span class="lg-i"><span class="lg-dot" aria-hidden="true"></span><span><b>Puntino bianco</b><small>un posto visto da lontano: avvicinati e diventa un timbro</small></span></span></div>
     <h3>La cartina sotto</h3>
     <p class="sf-small">È disegnata a mano sopra i dati veri di OpenStreetMap: puntini verdi i boschi, filari le vigne, solchi i campi, sassi la roccia, casette i paesi. Il tratto trema un pelo, i posti sono al punto giusto.</p>
-    <h3>Occhio al bollino</h3>
-    <p class="sf-small lg-es">${ES()} Quello che porta questo bollino è inventato, serve solo a far vedere come funziona. Eventi e posti sono veri: le fonti sono in ogni scheda.</p></div>`);
+    <h3>Da dove arriva</h3>
+    <p class="sf-small">Eventi e posti sono veri: le fonti sono in ogni scheda. I foglietti rosa li attaccano le persone.</p></div>`);
   $('x').onclick = close;
 }
 $('leg').onclick = ev => { ev.stopPropagation(); openLegend(); };
@@ -1060,8 +1057,8 @@ function openGroup(items) {
 function row(e) {
   return `<button class="row c-${e.c} ${e.id === selected ? 'is-sel' : ''}" data-id="${esc(e.id)}">
     ${isPlace(e) ? stamp(e, 'in-row', isFav(e.id) ? heart(true, 'on-sq') : '') : `<span class="sq ${e.user ? 'is-user' : ''} ${e.ph ? 'has-ph' : ''}">${e.user && e.k ? `<span class="pin-k c-${e.k}"></span>` : ''}${e.ph ? `<img src="${esc(e.ph)}" alt="">` : sym(e)}${isFav(e.id) ? heart(true, 'on-sq') : ''}</span>`}
-    <span><h3>${esc(e.t)}${isFav(e.id) ? '<span class="sf-sr"> (tra i tuoi preferiti)</span>' : ''}${e.demo ? ES('is-card') : ''}</h3><div class="sf-meta">${isPlace(e) ? (likeT(e) ? '<b class="liked-t">' + esc(likeT(e)) + '</b> · ' : '') + esc([e.wn || (e.st ? (e.pk === 'leggende' ? 'Con una leggenda' : 'Con una storia') : ''), e.tag].filter(Boolean).join(' · ')) : esc(isFinite(e.e) ? span(e) : 'Sempre') + (hash(e) ? ` · <b class="hash">${esc(hash(e))}</b>` : e.tag ? ' · ' + esc(e.tag) : '')}</div><div class="sf-meta addr"><i class="ti ti-map-pin" aria-hidden="true"></i><span>${esc(e.a || e.p)}${e.ll && origin() ? ` <em class="km">· ${kmShort(e.ll)}</em>` : ''}</span></div></span>
-    <span class="r">${price(e)}${sagraTag(e)}${kid(e)}${isLive(e) ? `<span class="sf-tag"><span class="sf-dot" aria-hidden="true"></span>${left(e) <= 30 ? '-' + left(e) + "'" : 'Live'}</span>` : ''}${isFinite(e.e) && count(e) ? `<span class="n"><i class="ti ti-walk" aria-hidden="true"></i>${count(e)}${es(e)}</span>` : ''}</span></button>`;
+    <span><h3>${esc(e.t)}${isFav(e.id) ? '<span class="sf-sr"> (tra i tuoi preferiti)</span>' : ''}</h3><div class="sf-meta">${isPlace(e) ? (likeT(e) ? '<b class="liked-t">' + esc(likeT(e)) + '</b> · ' : '') + esc([e.wn || (e.st ? (e.pk === 'leggende' ? 'Con una leggenda' : 'Con una storia') : ''), e.tag].filter(Boolean).join(' · ')) : esc(isFinite(e.e) ? span(e) : 'Sempre') + (hash(e) ? ` · <b class="hash">${esc(hash(e))}</b>` : e.tag ? ' · ' + esc(e.tag) : '')}</div><div class="sf-meta addr"><i class="ti ti-map-pin" aria-hidden="true"></i><span>${esc(e.a || e.p)}${e.ll && origin() ? ` <em class="km">· ${kmShort(e.ll)}</em>` : ''}</span></div></span>
+    <span class="r">${price(e)}${sagraTag(e)}${kid(e)}${isLive(e) ? `<span class="sf-tag"><span class="sf-dot" aria-hidden="true"></span>${left(e) <= 30 ? '-' + left(e) + "'" : 'Live'}</span>` : ''}${isFinite(e.e) && count(e) ? `<span class="n"><i class="ti ti-walk" aria-hidden="true"></i>${count(e)}</span>` : ''}</span></button>`;
 }
 /* ============ v45 · «sei qui»: il puntino con la posizione vera, e i dati in chiaro (Roberto, 28/12) ============
    «fai un bel puntino che si vede dove sono… premo quel punto e mi fa vedere le cose interessanti che ci sono vicino»
@@ -1208,7 +1205,7 @@ function openQui(move = true) {
   closeMark(); selected = null; line(null);
   const o = qui.ll, d = x => dist(x.ll, o), byD = (x, y) => d(x) - d(y), [a, b] = range(), G = new Date(); if (typeof when === 'number') G.setDate(G.getDate() + when);
   const g = when === 'now' ? 'adesso' : when === 0 ? 'oggi' : when === 1 ? 'domani' : when === 'later' ? 'più avanti' : GGL[G.getDay()] + ' ' + G.getDate();
-  const evT = all().filter(x => isFinite(x.e) && !x.demo && x.ll && x.s < b && x.e > a && (when !== 'later' || x.s >= a)).sort(byD);
+  const evT = all().filter(x => isFinite(x.e) && x.ll && x.s < b && x.e > a && (when !== 'later' || x.s >= a)).sort(byD);
   let ev = evT.filter(x => d(x) <= 20).slice(0, 6); const evL = ev.length < 2 && evT.length > ev.length; if (evL) ev = evT.slice(0, 3);
   const plT = PLACES.filter(x => x.ll).sort(byD); let pl = plT.filter(x => d(x) <= 10).slice(0, 6); const plL = pl.length < 2 && plT.length > pl.length; if (plL) pl = plT.slice(0, 3);
   const nt = allMarks().filter(m => m.ll && mscore(m) > GONE && d(m) <= 5).sort(byD).slice(0, 3);
@@ -1345,7 +1342,7 @@ function drawPanel() {
   p.classList.toggle('is-on', view !== 'map');
   $('app').classList.toggle('on-board', view !== 'map'); $('app').dataset.view = view;
   if (v === 'list') { const vicini = near && !!origin();
-    const list = visible(), timed = list.filter(e => isFinite(e.e)), F = q.trim() ? find(q.trim().toLowerCase()) : null, evAll = timed.filter(e => !e.demo), ev = F ? evAll.filter(e => !F.around.has(e.id)) : evAll, aro = F ? evAll.filter(e => F.around.has(e.id)).sort((x, y) => x.s - y.s) : [], fake = timed.filter(e => e.demo), d = new Date(); if (typeof when === 'number') d.setDate(d.getDate() + when);
+    const list = visible(), timed = list.filter(e => isFinite(e.e)), F = q.trim() ? find(q.trim().toLowerCase()) : null, evAll = timed, ev = F ? evAll.filter(e => !F.around.has(e.id)) : evAll, aro = F ? evAll.filter(e => F.around.has(e.id)).sort((x, y) => x.s - y.s) : [], d = new Date(); if (typeof when === 'number') d.setDate(d.getDate() + when);
     const nx = ev.length ? null : nextDay();
     /* v39 · con gli eventi automatici un giorno ne ha più di cento, e quattro su cinque sono presepi, mostre e mercatini aperti per settimane:
        stanno in un gruppo a parte in fondo, chiuso, così in cima resta quello che succede a un'ora precisa. Sotto gli otto non vale la pena */
@@ -1357,9 +1354,9 @@ function drawPanel() {
     const showFrom = only !== 'note' && (list.length > 0 || !!SPEC[only]), showTags = tags.length > 1 || (tags.length > 0 && q.trim()[0] === '#');
     const KP = kidsPage(), nFree = ev.filter(e => e.price && e.price[0] === 'f').length;
     const title = only === 'note' ? 'Note' : KP ? SPEC[only].n : only === 'poi' && !q.trim() ? 'Posti e leggende' : q.trim() ? (q.trim()[0] === '#' ? esc(q.trim()) : 'Risultati') : when === 'later' ? 'Più avanti' : when === 'now' ? 'Adesso' : when === 0 ? 'Oggi' : GG[d.getDay()] + ' ' + d.getDate();
-    p.innerHTML = `<div class="phead"><h2 class="sf-title">${title}</h2><p class="sf-small lead">${only === 'note' ? 'Lasciate dalle persone. Restano sulla mappa finché sono utili.' : KP && only === 'sagre' ? (nEv ? (nEv === 1 ? '1 sagra' : nEv + ' sagre') + ' in programma, da oggi al ' + (y => y.getDate() + ' ' + MESI[y.getMonth()])(new Date(Math.max(...ev.map(e => e.s)))) + '.' : 'Per ora non c’è nessuna sagra in programma.') : KP ? (nEv ? (nEv === 1 ? '1 cosa' : nEv + ' cose') + (kidsFree ? ' gratis' : '') + ' da fare con i bambini' + (kidsAge != null ? ' ' + AGES[kidsAge][3] : '') + ', da oggi al ' + (y => y.getDate() + ' ' + MESI[y.getMonth()])(new Date(Math.max(...ev.map(e => e.s)))) + '.' + (!kidsFree && nFree ? (nFree === 1 ? ' Una è gratis.' : ' ' + nFree + ' sono gratis.') : '') + ageNote() : 'Per ora non c’è niente' + (kidsFree ? ' di gratuito' : '') + ' in programma per i più piccoli' + (kidsAge != null ? ' ' + AGES[kidsAge][3] : '') + '.' + ageNote()) : only === 'poi' && !q.trim() ? list.filter(isPlace).length + ' luoghi tra piazze, castelli, riti e leggende, ognuno con le sue fonti.' : q.trim() ? (F.fix ? `Con «${esc(q.trim())}» non trovo niente: ti mostro «${esc(F.fix)}». ` : '') + (!list.length ? 'Ricerca in tutte le date, anche oltre questi sette giorni.' : (F.wl ? WLAB[F.wl] + ': ' : '') + (list.length === 1 ? '1 risultato' : list.length + ' risultati') + (F.wl ? '.' : ' in tutte le date.')) : only === 'utenti' && !nEv && !fake.length ? 'Qui sta quello che attaccano le persone: ritrovi, partite, cose viste in giro.' + (nx ? (nx.o === 'later' ? ' Qualcosa c’è più avanti.' : ' Il primo è ' + nx.n + '.') : '') : !nEv ? (when === 'now' ? 'In questo momento non c’è niente in corso' : when === 'later' ? 'Più avanti non c’è ancora niente' + kd + ' in programma' : 'Per questo giorno non c’è ancora niente' + kd + ' in programma') + (nx ? (nx.o === 'later' ? '. Qualcosa c’è più avanti.' : '. Il primo è ' + nx.n + '.') : '.') : when === 'later' ? (nEv === 1 ? '1 evento' : nEv + ' eventi') + kd + ' ' + (a => { const x = new Date(Math.min(...ev.map(e => e.s))), y = new Date(Math.max(...ev.map(e => e.s))); return 'dal ' + x.getDate() + ' ' + MESI[x.getMonth()] + ' al ' + y.getDate() + ' ' + MESI[y.getMonth()] + ', giorno per giorno.'; })() : nEv === 1 ? '1 evento' + kd + ' in Friuli' + (nSt ? ', di musica e cultura.' : '.') : nEv + ' eventi' + kd + ' in Friuli' + (nSt === nEv ? ', tutti di musica e cultura.' : nSt ? ', di cui ' + nSt + ' di musica e cultura.' : '.')}</p></div>${koBox()}${KP && only === 'kids' ? agesRow() : ''}${showFrom || showTags ? `<div class="tools" id="tools">${showFrom ? fromRow(true) : ''}${showTags ? `<div class="tagsrow" id="tagsrow">${tags.map(([h, n]) => `<button data-h="${esc(h)}" class="${q.trim().toLowerCase() === h ? 'is-on' : ''}">${esc(h)}<small>${n}</small></button>`).join('')}</div>` : ''}</div>` : ''}${list.length ? nxBtn : ''}
+    p.innerHTML = `<div class="phead"><h2 class="sf-title">${title}</h2><p class="sf-small lead">${only === 'note' ? 'Lasciate dalle persone. Restano sulla mappa finché sono utili.' : KP && only === 'sagre' ? (nEv ? (nEv === 1 ? '1 sagra' : nEv + ' sagre') + ' in programma, da oggi al ' + (y => y.getDate() + ' ' + MESI[y.getMonth()])(new Date(Math.max(...ev.map(e => e.s)))) + '.' : 'Per ora non c’è nessuna sagra in programma.') : KP ? (nEv ? (nEv === 1 ? '1 cosa' : nEv + ' cose') + (kidsFree ? ' gratis' : '') + ' da fare con i bambini' + (kidsAge != null ? ' ' + AGES[kidsAge][3] : '') + ', da oggi al ' + (y => y.getDate() + ' ' + MESI[y.getMonth()])(new Date(Math.max(...ev.map(e => e.s)))) + '.' + (!kidsFree && nFree ? (nFree === 1 ? ' Una è gratis.' : ' ' + nFree + ' sono gratis.') : '') + ageNote() : 'Per ora non c’è niente' + (kidsFree ? ' di gratuito' : '') + ' in programma per i più piccoli' + (kidsAge != null ? ' ' + AGES[kidsAge][3] : '') + '.' + ageNote()) : only === 'poi' && !q.trim() ? list.filter(isPlace).length + ' luoghi tra piazze, castelli, riti e leggende, ognuno con le sue fonti.' : q.trim() ? (F.fix ? `Con «${esc(q.trim())}» non trovo niente: ti mostro «${esc(F.fix)}». ` : '') + (!list.length ? 'Ricerca in tutte le date, anche oltre questi sette giorni.' : (F.wl ? WLAB[F.wl] + ': ' : '') + (list.length === 1 ? '1 risultato' : list.length + ' risultati') + (F.wl ? '.' : ' in tutte le date.')) : only === 'utenti' && !nEv ? 'Qui sta quello che attaccano le persone: ritrovi, partite, cose viste in giro.' + (nx ? (nx.o === 'later' ? ' Qualcosa c’è più avanti.' : ' Il primo è ' + nx.n + '.') : '') : !nEv ? (when === 'now' ? 'In questo momento non c’è niente in corso' : when === 'later' ? 'Più avanti non c’è ancora niente' + kd + ' in programma' : 'Per questo giorno non c’è ancora niente' + kd + ' in programma') + (nx ? (nx.o === 'later' ? '. Qualcosa c’è più avanti.' : '. Il primo è ' + nx.n + '.') : '.') : when === 'later' ? (nEv === 1 ? '1 evento' : nEv + ' eventi') + kd + ' ' + (a => { const x = new Date(Math.min(...ev.map(e => e.s))), y = new Date(Math.max(...ev.map(e => e.s))); return 'dal ' + x.getDate() + ' ' + MESI[x.getMonth()] + ' al ' + y.getDate() + ' ' + MESI[y.getMonth()] + ', giorno per giorno.'; })() : nEv === 1 ? '1 evento' + kd + ' in Friuli' + (nSt ? ', di musica e cultura.' : '.') : nEv + ' eventi' + kd + ' in Friuli' + (nSt === nEv ? ', tutti di musica e cultura.' : nSt ? ', di cui ' + nSt + ' di musica e cultura.' : '.')}</p></div>${koBox()}${KP && only === 'kids' ? agesRow() : ''}${showFrom || showTags ? `<div class="tools" id="tools">${showFrom ? fromRow(true) : ''}${showTags ? `<div class="tagsrow" id="tagsrow">${tags.map(([h, n]) => `<button data-h="${esc(h)}" class="${q.trim().toLowerCase() === h ? 'is-on' : ''}">${esc(h)}<small>${n}</small></button>`).join('')}</div>` : ''}</div>` : ''}${list.length ? nxBtn : ''}
       ${only === 'note' ? marksBlock() : ''}
-      ${vicini ? block('Dal più vicino', ev.slice().sort(byDist)) : KP ? byDay(ev, false) : when === 'later' && !q.trim() ? byDay(ev, !only) : block('In corso', ev.filter(isLive)) + block('Musica e cultura', ev.filter(e => !isLive(e) && star(e) && !(aParte && lungo(e)))) + block('Altro in programma', ev.filter(e => !isLive(e) && !star(e) && !(aParte && lungo(e)))) + (aParte ? lunghiBlock(piuGiorni) : '')}${typeof when === 'number' && !only && !q.trim() ? recBlock(when) : ''}${block('Nei dintorni, entro 12 km', aro)}${block('Dalle persone, per ora esempi', fake)}${only === 'poi' || q.trim() ? (vicini ? block('Posti, dal più vicino', list.filter(e => !isFinite(e.e)).sort(byDist)) : Object.entries(PC).map(([k, c]) => block(c.n, list.filter(e => isPlace(e) && e.pk === k))).join('') + block('Posti segnalati', list.filter(e => !isFinite(e.e) && !e.pk)))
+      ${vicini ? block('Dal più vicino', ev.slice().sort(byDist)) : KP ? byDay(ev, false) : when === 'later' && !q.trim() ? byDay(ev, !only) : block('In corso', ev.filter(isLive)) + block('Musica e cultura', ev.filter(e => !isLive(e) && star(e) && !(aParte && lungo(e)))) + block('Altro in programma', ev.filter(e => !isLive(e) && !star(e) && !(aParte && lungo(e)))) + (aParte ? lunghiBlock(piuGiorni) : '')}${typeof when === 'number' && !only && !q.trim() ? recBlock(when) : ''}${block('Nei dintorni, entro 12 km', aro)}${only === 'poi' || q.trim() ? (vicini ? block('Posti, dal più vicino', list.filter(e => !isFinite(e.e)).sort(byDist)) : Object.entries(PC).map(([k, c]) => block(c.n, list.filter(e => isPlace(e) && e.pk === k))).join('') + block('Posti segnalati', list.filter(e => !isFinite(e.e) && !e.pk)))
         : block(vicini ? 'Posti qui vicino' : 'Posti da vedere', vicini ? list.filter(e => !isFinite(e.e)).sort(byDist).slice(0, 5) : list.filter(e => !isFinite(e.e) && (!e.pk || e.r === 1)).slice(0, 5)) + (PLACES.length && !only ? `<button class="sf-btn morepoi" id="morePoi"><i class="ti ti-map-search" aria-hidden="true"></i>Tutti i ${PLACES.length} posti e le leggende</button>` : '')}
       ${only === 'poi' && !q.trim() && LORE.length ? `<div class="group is-lore">Si racconta in Friuli · ${LORE.length}</div><p class="sf-small lore-lead">Creature, fiabe, riti e storie che non stanno in un punto solo. Tocca un titolo per leggerla.</p>${loreBlock(LORE)}` : ''}
       ${only !== 'note' && loreHit(q).length ? `<div class="group is-lore">Si racconta in Friuli · ${loreHit(q).length}</div>${loreHit(q).map(loreCard).join('')}` : ''}
@@ -1402,11 +1399,11 @@ function drawPanel() {
 $('panel').onclick = ev => { const b = ev.target.closest('[data-poi]'); if (b) { if (!wide.matches) setView('map'); return open(b.dataset.poi); } const r = ev.target.closest('.row'); if (r) { const t = byId(r.dataset.id); if (t && (view === 'me' || view === 'saved')) reveal(t); open(r.dataset.id); } };
 
 function drawRail() {
-  const fin = visible().filter(e => isFinite(e.e)), list = fin.filter(e => !e.demo).concat(fin.filter(e => e.demo)).slice(0, 12);
+  const fin = visible().filter(e => isFinite(e.e)), list = fin.slice(0, 12);
   $('dock').classList.toggle('no-rail', !list.length);
   $('rail').innerHTML = list.map(e => `<button class="mini ${e.user ? 'is-user' : ''}" data-id="${esc(e.id)}"><span class="sf-card__tape" aria-hidden="true" ${e.user ? 'style="background:var(--cat-utenti)"' : ''}></span>
     <span class="sf-card__row"><span class="sf-cat c-${e.c}">${csym(e.c)}${CATS[e.c].n}</span>${isLive(e) ? `<span class="sf-tag"><span class="sf-dot" aria-hidden="true"></span>${left(e) <= 30 ? '-' + left(e) + "'" : 'Live'}</span>` : ''}</span>
-    ${e.demo ? ES('is-card') : ''}${e.ph ? `<img class="mini-ph" src="${esc(e.ph)}" alt="">` : ''}<h3>${esc(e.t)}</h3><span class="sf-meta">${esc(dayName(e.s) + (e.f === 't' ? '' : ' ' + hm(e.s)))}${hash(e) ? ` · <b class="hash">${esc(hash(e))}</b>` : e.tag ? ' · ' + esc(e.tag) : ''}</span><span class="sf-meta addr">${esc(e.a || e.p)}</span>${price(e)}</button>`).join('');
+    ${e.ph ? `<img class="mini-ph" src="${esc(e.ph)}" alt="">` : ''}<h3>${esc(e.t)}</h3><span class="sf-meta">${esc(dayName(e.s) + (e.f === 't' ? '' : ' ' + hm(e.s)))}${hash(e) ? ` · <b class="hash">${esc(hash(e))}</b>` : e.tag ? ' · ' + esc(e.tag) : ''}</span><span class="sf-meta addr">${esc(e.a || e.p)}</span>${price(e)}</button>`).join('');
 }
 $('rail').onclick = ev => { const b = ev.target.closest('.mini'); if (b) open(b.dataset.id); };
 
@@ -1422,7 +1419,7 @@ document.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('b
 wide.addEventListener('change', () => { render(); map.resize(); });
 
 /* ---------- note sulla mappa: puntini piccoli, restano finché sono utili ---------- */
-const allMarks = () => cloud ? R.marks : MARKS.concat(myMarks);
+const allMarks = () => cloud ? R.marks : myMarks;
 const myVote = m => cloud ? (m.my || 0) : (mvotes[m.id] || 0);
 const ups = m => (m.up || 0) + (!cloud && myVote(m) > 0 ? 1 : 0);
 const dns = m => (m.dn || 0) + (!cloud && myVote(m) < 0 ? 1 : 0);
@@ -1439,7 +1436,7 @@ function drawMarks() {
     .sort((a, b) => mscore(a) - mscore(b)).forEach(m => {
       const el = document.createElement('button');
       const fv = isFav(m.id, 1);
-      el.className = 'dot l' + mlevel(m) + (m.id === popId ? ' is-on' : '') + (m.demo ? ' is-demo' : '') + (fv ? ' is-fav' : '') + (fv && favNew === 'n:' + m.id ? ' is-new' : ''); el.setAttribute('aria-label', (fv ? 'Tra i tuoi preferiti. ' : '') + (m.demo ? 'Nota di esempio: ' : 'Nota: ') + m.t);
+      el.className = 'dot l' + mlevel(m) + (m.id === popId ? ' is-on' : '') + (fv ? ' is-fav' : '') + (fv && favNew === 'n:' + m.id ? ' is-new' : ''); el.setAttribute('aria-label', (fv ? 'Tra i tuoi preferiti. ' : '') + 'Nota: ' + m.t);
       if (fv) el.innerHTML = heart(true);
       el.onclick = ev => { ev.stopPropagation(); openMark(m.id); };
       markEls.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(m.ll).addTo(map));
@@ -1455,7 +1452,7 @@ function favList() {
 }
 /* far comparire sulla mappa quello che si apre da Profilo o da «Ci vado»: via la ricerca e il filtro che lo nascondono, e si va al suo giorno */
 const reveal = e => { if (q.trim()) { q = ''; $('q').value = ''; } if (only && !(SPEC[only] ? SPEC[only].is(e) : cats.has(e.c))) setOnly(null); showDay(e); };
-const mrow = m => `<button class="mrow l${mlevel(m)}" data-mark="${esc(m.id)}"><span class="dot l${mlevel(m)}" aria-hidden="true"></span><span class="mrow-t">${esc(m.t)}${isFav(m.id, 1) ? heart(true, 'in-t') : ''}${m.demo ? ' ' + ES('is-mini') : ''}</span><span class="mrow-n"><i class="ti ti-thumb-up" aria-hidden="true"></i>${ups(m)}</span></button>`;
+const mrow = m => `<button class="mrow l${mlevel(m)}" data-mark="${esc(m.id)}"><span class="dot l${mlevel(m)}" aria-hidden="true"></span><span class="mrow-t">${esc(m.t)}${isFav(m.id, 1) ? heart(true, 'in-t') : ''}</span><span class="mrow-n"><i class="ti ti-thumb-up" aria-hidden="true"></i>${ups(m)}</span></button>`;
 function marksBlock() {
   const list = allMarks().filter(m => mscore(m) > GONE).sort((a, b) => mscore(b) - mscore(a));
   return `<div class="group">Note sulla mappa · ${list.length}</div>` + (list.length ? list.map(mrow).join('')
@@ -1464,8 +1461,8 @@ function marksBlock() {
 function closeMark() { popId = null; if (pop) { const p = pop; pop = null; p.remove(); } }
 function markHtml(m) {
   const v = myVote(m), own = cloud ? m.mine : myMarks.some(x => x.id === m.id), fv = isFav(m.id, 1);
-  return `<div class="pn l${mlevel(m)} ${m.demo ? 'is-demo' : ''}"><span class="pn-pin" aria-hidden="true"></span><button data-fav="1" class="pn-fav ${fv ? 'is-on' : ''} ${fv && favNew === 'n:' + m.id ? 'is-new' : ''}" aria-pressed="${fv}" aria-label="${fv ? 'Togli dai preferiti' : 'Metti nei preferiti'}">${heart(fv)}</button>${m.demo ? ES('is-card') : ''}<p class="pn-t">${esc(m.t)}</p>
-    <div class="pn-by">${face(own ? myFace || m.uf : m.uf)}@${esc(own ? me() : m.u)} · ${ago(m.at)}${m.demo ? ' · nota inventata' : ''}</div>
+  return `<div class="pn l${mlevel(m)}"><span class="pn-pin" aria-hidden="true"></span><button data-fav="1" class="pn-fav ${fv ? 'is-on' : ''} ${fv && favNew === 'n:' + m.id ? 'is-new' : ''}" aria-pressed="${fv}" aria-label="${fv ? 'Togli dai preferiti' : 'Metti nei preferiti'}">${heart(fv)}</button><p class="pn-t">${esc(m.t)}</p>
+    <div class="pn-by">${face(own ? myFace || m.uf : m.uf)}@${esc(own ? me() : m.u)} · ${ago(m.at)}</div>
     <div class="pn-v">${own ? '' : `<button data-v="1" class="${v > 0 ? 'is-on' : ''}" aria-pressed="${v > 0}"><i class="ti ti-thumb-up" aria-hidden="true"></i>Utile <b>${ups(m)}</b></button>
       <button data-v="-1" class="${v < 0 ? 'is-on' : ''}" aria-pressed="${v < 0}"><i class="ti ti-thumb-down" aria-hidden="true"></i>Inutile <b>${dns(m)}</b></button>`}
       ${own ? `<span class="pn-s"><i class="ti ti-thumb-up" aria-hidden="true"></i>${ups(m)} · <i class="ti ti-thumb-down" aria-hidden="true"></i>${dns(m)}</span><button data-del="1"><i class="ti ti-trash" aria-hidden="true"></i>Stacca</button>` : ''}
@@ -1582,7 +1579,7 @@ $('placeNo').onclick = () => placing(false);
 /* la via la dice Nominatim, il servizio gratuito di OpenStreetMap: una richiesta sola per pin, quando il punto è scelto, mai mentre si scrive.
    Se non risponde entro 5 secondi il modulo va avanti lo stesso con «vicino a <comune>». Solo sul sito aperto a tutta pagina.
    Regole d'uso: https://operations.osmfoundation.org/policies/nominatim/ (al massimo una richiesta al secondo, uso moderato, citare OpenStreetMap).
-   Si spegne mettendo window.SF_VIA = false (per esempio in config.js) */
+   Si spegne mettendo window.SF_VIA = false (si può fare in config.js) */
 let viaAt = 0; const viaMem = new Map();
 const viaDi = async ll => { const k = ll[1].toFixed(4) + ',' + ll[0].toFixed(4); if (viaMem.has(k)) return viaMem.get(k);
   let top = false; try { top = window.top === window.self; } catch (err) {}
@@ -1691,8 +1688,7 @@ function pinForm(pre) {
 function render() {
   const v = visible();
   drawPins(v); drawMarks(); drawPanel(); drawRail(); drawTabs(); casa(); riordinaTutto();   /* v37: in fondo, quando la striscia in basso ha preso il suo posto */
-  /* i pin inventati non contano tra gli eventi né tra i live */
-  const n = v.filter(e => isFinite(e.e) && !e.demo).length, live = v.filter(e => isLive(e) && !e.demo).length;
+  const n = v.filter(e => isFinite(e.e)).length, live = v.filter(isLive).length;
   $('count').innerHTML = only === 'poi' ? `${v.filter(isPlace).length} posti e leggende` : only === 'note' ? (k => k === 1 ? '1 nota' : k + ' note')(allMarks().filter(m => mscore(m) > GONE).length) : `<span class="count__n">${n ? n + (n === 1 ? ' evento' : ' eventi') : 'nessun evento'}</span>${liveKo ? koChip() : live ? `<span class="count__l"> · <span class="sf-dot" aria-hidden="true"></span> ${live} live</span>` : ''}`;
   $('count').classList.toggle('is-ko', liveKo && only !== 'poi' && only !== 'note');   /* v44.1 · sugli schermi stretti il cartellino «riprova» prende il posto del numero */
 }
