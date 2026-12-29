@@ -64,3 +64,9 @@ Scelta di Roberto del 23/12: leggere **tutte le categorie** di turismofvg.it e c
 - Le due fonti passano dalla stessa funzione `evento()`: entra solo chi ha un punto sulla mappa in regione, un solo comune, un luogo preciso (non "centro città", "vari luoghi") e dura al massimo 45 giorni. I motivi degli scarti sono contati in `stato.json` alla voce `scartati`.
 - Genere e categoria vengono dal titolo (tabella `GENERI`) e poi dalla categoria della fonte (`PER_CATEGORIA`); chi non rientra in niente è un "Appuntamento".
 - Lo stesso evento arriva spesso da più fonti: `doppione()` lo riconosce da pagina, da ora e posto, o da titolo, giorni e vicinanza. Vince l'evento a mano, poi la fonte che viene prima in `fonti.json`.
+
+### Strumenti per rileggere turismofvg.it (dal 29 dicembre 2026)
+
+- `strumenti/da-immagini.py dec uscita.tsv immagine1.jpg immagine2.jpg …`: ricompone il testo che il browser ha disegnato a immagini (celle di 4 pixel, 4 grigi, controllo CRC a ogni immagine).
+- `strumenti/raccolta-tfvg.py grezzo.tsv "finestra letta" quante-schede`: dai campi grezzi riscrive `raccolte/turismofvg.txt`, togliendo mail, telefoni e organizzatori privati.
+- Si legge tre settimane avanti, senza giorno fisso: quando il computer di Roberto è acceso, ogni una o due settimane.
