@@ -20,7 +20,7 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FAIL ') + t); if
     ok(m.fogli.every(f => f.righeTitolo <= 1), nome + ': titoli su una riga (' + m.fogli.map(f => f.righeTitolo).join(', ') + ')');
     ok(m.go || await p.evaluate(() => { const r = document.querySelector('#introGo').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), nome + ': il pulsante per entrare è in vista');
     await p.screenshot({ path: '/tmp/t/apertura-' + nome + '.png' });
-    await p.click('#introGo'); await p.waitForTimeout(2500);
+    await p.click('#introGo'); await p.waitForTimeout(3000);
     ok(!(await p.isVisible('#introGo').catch(() => false)) && await p.isVisible('#add').catch(() => false) && await p.locator('.mk').count() > 0, nome + ': il pulsante porta alla mappa, con i segnaposto');
     { // v46.9 · l'apertura si salta: persona nuova, pulsante «salta» dal primo istante; un tocco sui foglietti non chiude; Esc entra nella mappa
       const q = await (await b.newContext({ ...vp, locale: 'it-IT', timezoneId: 'Europe/Rome', deviceScaleFactor: 1 })).newPage();
@@ -28,10 +28,15 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FAIL ') + t); if
       await q.goto(U, { waitUntil: 'domcontentloaded' }); await q.waitForSelector('#introSalta', { state: 'visible', timeout: 8000 }).catch(() => {});
       const s0 = await q.evaluate(() => { const e = document.querySelector('#introSalta'), r = e?.getBoundingClientRect(); return r ? { vis: r.width > 0 && r.top >= 0 && r.right <= innerWidth, w: Math.round(r.width), h: Math.round(r.height), go: (g => !!g && g.getBoundingClientRect().width > 0 && +getComputedStyle(g).opacity > 0.9)(document.querySelector('#introGo')) } : null; });
       ok(!!s0 && s0.vis, nome + ': persona nuova, il pulsante per saltare c\'è subito (' + JSON.stringify(s0) + ')'); await q.screenshot({ path: '/tmp/t/apertura-' + nome + '-salta.png' });
-      await q.locator('#introSteps').click({ position: { x: 20, y: 20 }, force: true }).catch(() => {}); await q.waitForTimeout(700);
-      ok(await q.isVisible('#intro') && await q.isVisible('#introGo'), nome + ': un tocco sui foglietti non chiude l\'apertura e il pulsante per entrare è lì');
-      await q.keyboard.press('Escape'); await q.waitForTimeout(2000);
-      ok(!(await q.isVisible('#intro').catch(() => false)) && await q.isVisible('#add').catch(() => false), nome + ': Esc salta l\'apertura e si è sulla mappa');
+      // v46.10 · un tocco in qualsiasi punto entra nella mappa, e l'apertura esce a tendina verso l'alto (resta in vista con is-out per circa 0,6 s, poi hidden)
+      const fuori = { x: 6, y: Math.round(vp.viewport.height * 0.62) }; if (vp.hasTouch) await q.touchscreen.tap(fuori.x, fuori.y); else await q.mouse.click(fuori.x, fuori.y);
+      const t1 = await q.evaluate(async () => { const i = document.querySelector('#intro'), o = { out: false, su: 0, op: 1, passi: 0 }; for (let k = 0; k < 14 && !i.hidden; k++) { await new Promise(r => setTimeout(r, 60)); const r = i.getBoundingClientRect(); o.out = o.out || i.classList.contains('is-out'); if (!i.hidden) { o.su = Math.min(o.su, Math.round(r.top)); o.op = Math.min(o.op, +getComputedStyle(i).opacity); o.passi++; } } return o; });
+      ok(t1.out && t1.su < -20 && t1.op > 0.9, nome + ': un tocco in un punto qualsiasi fa partire l\'uscita, e l\'apertura sale a tendina senza sfumare ' + JSON.stringify(t1));
+      await q.screenshot({ path: '/tmp/t/apertura-' + nome + '-tendina.png' }); await q.waitForTimeout(1600);
+      ok(await q.evaluate(() => document.querySelector('#intro').hidden) && await q.isVisible('#add').catch(() => false), nome + ': finita la tendina l\'apertura è via e si è sulla mappa');
+      { const z = await (await b.newContext({ ...vp, locale: 'it-IT', timezoneId: 'Europe/Rome', deviceScaleFactor: 1 })).newPage(); await z.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] }));
+        await z.goto(U, { waitUntil: 'domcontentloaded' }); await z.waitForSelector('#introSalta', { state: 'visible', timeout: 8000 }).catch(() => {}); await z.keyboard.press('Escape'); await z.waitForTimeout(2200);
+        ok(await z.evaluate(() => document.querySelector('#intro').hidden) && await z.isVisible('#add').catch(() => false), nome + ': Esc salta l\'apertura e si è sulla mappa'); await z.context().close(); }
       const r2 = await (async () => { const z = await q.context().newPage(); await z.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] })); await z.goto(U, { waitUntil: 'domcontentloaded' }); await z.waitForSelector('#introSalta', { state: 'visible', timeout: 3000 }).catch(() => {}); await z.click('#introSalta').catch(() => {}); await z.waitForTimeout(2000); return !(await z.isVisible('#intro').catch(() => false)) && await z.isVisible('#add').catch(() => false); })();
       console.log('     riaperta subito dopo nello stesso browser, sulla mappa (con o senza apertura): ' + r2); await q.context().close(); }
     ok(!errs.length, nome + ': nessun errore di pagina' + (errs.length ? ' (' + errs.join(' | ') + ')' : '')); await p.close(); }

@@ -1699,16 +1699,16 @@ function render() {
 /* ---------- intro ---------- */
 {
   const el = $('intro'), seen = store.get('intro', false);
-  const out = () => { if (el.hidden) return; store.set('intro', true); el.classList.add('is-out'); setTimeout(() => { el.hidden = true; }, calm.matches ? 0 : el.classList.contains('is-short') ? 300 : 520); };
+  const out = () => { if (el.hidden || el.classList.contains('is-out')) return; store.set('intro', true); el.classList.add('is-out'); const via = () => { el.hidden = true; }; if (calm.matches) return via();
+    el.addEventListener('transitionend', ev => { if (ev.target === el && ev.propertyName === 'transform') via(); }); setTimeout(via, 1100); };   /* v46.10 · la tendina sale fino in cima; il timer è solo di riserva */
   if (boot.view || boot.q) el.hidden = true;           // ricaricata a caldo: niente intro
   else if (seen && Date.now() - store.get('visto', 0) < 30 * 60000) el.hidden = true;   /* v43 · tornata da poco (dalla mappa di Google, da un messaggio): niente apertura */
   else if (seen) { el.classList.add('is-short'); setTimeout(out, calm.matches ? 700 : 1750); }
   { const visto = () => { if (!document.hidden) store.set('visto', Date.now()); }; visto(); setInterval(visto, 60000); document.addEventListener('visibilitychange', visto); addEventListener('pagehide', () => store.set('visto', Date.now())); }
   $('introGo').onclick = out;
-  /* v46.9 · si salta subito: «salta» in vista dal primo istante, Invio, Spazio o Esc; un tocco sui foglietti fa arrivare tutto senza aspettare */
-  const svelta = () => el.getAnimations({ subtree: true }).forEach(an => { try { if (isFinite(an.effect.getComputedTiming().endTime)) an.finish(); } catch (err) {} });
+  /* v46.9 · si salta subito: «salta» in vista dal primo istante, Invio, Spazio o Esc */
   if (!el.hidden && !seen) { el.insertAdjacentHTML('beforeend', '<button type="button" class="intro-salta" id="introSalta">salta<i class="ti ti-chevron-right" aria-hidden="true"></i></button>'); $('introSalta').onclick = out; }
-  el.onclick = ev => { if (seen || ev.target === el) return out(); if (!ev.target.closest('button')) svelta(); };
+  el.onclick = out;   /* v46.10 · un tocco o un clic in qualsiasi punto entra; «entra nella mappa» e «salta» restano */
   addEventListener('keydown', ev => { if (el.hidden || ev.metaKey || ev.ctrlKey || ev.altKey) return; if (ev.key === 'Escape') return out();
     if ((ev.key === 'Enter' || ev.key === ' ') && !(ev.target.closest && ev.target.closest('button'))) { ev.preventDefault(); out(); } });
 }
