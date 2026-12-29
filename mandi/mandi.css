@@ -119,6 +119,15 @@ h1{font:400 clamp(50px,14.5vw,84px)/.92 var(--blocco);letter-spacing:.005em;marg
 .mandi{position:relative;display:inline-block;padding:2px 22px 8px;background:var(--hot);color:var(--ink);font:400 clamp(56px,17vw,96px)/1 var(--blocco);box-shadow:5px 5px 0 0 var(--ink);transform:rotate(-3deg)}
 .mandi::after{content:"";position:absolute;left:50%;top:-14px;width:18px;height:18px;margin-left:-9px;border-radius:var(--blob);background:var(--ink)}
 #giraOk{min-height:1.5em}
+/* la firma di chi l'ha fatta: come nell'apertura dell'app, più piccola del marchio */
+.firma{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:26px;color:var(--ink)}
+.firma span{font:700 23px/1 var(--mano);transform:rotate(-3deg);white-space:nowrap}
+.firma .wb{display:block;height:18px;width:auto;flex:none;overflow:visible}
+.wb-l{fill:var(--ink)}
+.wb-eye,.wb-bar{fill:var(--wall)}
+.wb-eye{transform-box:fill-box;transform-origin:50% 0;animation:wb-blink 4.4s 1.2s infinite}
+@keyframes wb-blink{0%,9%,100%{transform:none}2%,6.5%{transform:scaleY(.1)}4%{transform:none}}
+@media (prefers-reduced-motion:reduce){.wb-eye{animation:none}}
 
 /* piede: l'unico pezzo scuro, come la barra dell'app */
 .piede{background:#221C2D;color:var(--paper);padding:32px 20px calc(36px + env(safe-area-inset-bottom));font-size:14.5px;line-height:1.5;box-shadow:0 -4px 0 0 var(--hot)}
