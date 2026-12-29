@@ -75,6 +75,21 @@ if (DST / 'img' / 'anteprima.jpg').is_file():
     html = once(r'<meta name="twitter:card" content="summary">', '<meta name="twitter:card" content="summary_large_image">', html)
 html = once(r'<script src="lib/maplibre-gl\.js"></script>',
             '<script src="installa.js"></script>\n<script src="config.js"></script>\n<script src="cloud.js"></script>\n<script src="lib/maplibre-gl.js"></script>\n<script src="live.js"></script>', html)
+# Apertura: un clic fatto troppo presto non va perso (29/12/2026, Roberto: «si può cliccare ovunque per andare avanti o mi
+# hai ignorato?»). Sul sito vero l'apertura è già sullo schermo mentre gli script si scaricano ancora (mezzo secondo con una
+# rete buona, 4-5 secondi con una lenta) e app.js, che aggancia il clic, è l'ultimo: chi cliccava lì non otteneva niente.
+# Questo pezzetto sta prima degli script: tiene a mente il clic (o Invio, Spazio, Esc) e lo ripete appena la pagina è pronta.
+# Se la grafica lo porta nel suo index.html (riconosciuto dalla scritta introPresto) qui non si aggiunge niente.
+if 'introPresto' not in html and 'id="intro"' in html:
+    html = once(r'<script src="installa\.js"></script>',
+                '<script>/* introPresto */(function(){var el=document.getElementById("intro"),q=0;if(!el)return;'
+                'function segna(){q=1;el.classList.add("is-attesa")}'
+                'function tasto(e){if(e.key==="Escape"||e.key==="Enter"||e.key===" ")segna()}'
+                'el.addEventListener("click",segna);addEventListener("keydown",tasto);'
+                'document.addEventListener("DOMContentLoaded",function(){el.removeEventListener("click",segna);removeEventListener("keydown",tasto);'
+                'el.classList.remove("is-attesa");if(q&&!el.hidden&&!el.classList.contains("is-out"))el.click()})})();</script>\n'
+                '<style>#intro.is-attesa,#intro.is-attesa *{cursor:progress}</style>\n'
+                '<script src="installa.js"></script>', html)
 # Telefoni col tema scuro (Samsung Internet, Chrome): senza questa dichiarazione il browser ricolora la pagina a modo suo.
 # La pagina dichiara nel meta ciò che style.css dice già (color-scheme: dark = "i miei colori vanno bene anche al buio"):
 # i browser basati su Chromium guardano il meta, non il CSS, per decidere se ricolorare. L'aspetto non cambia da nessuna parte.

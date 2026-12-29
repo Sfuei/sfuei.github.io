@@ -91,6 +91,8 @@
     <button class="sf-btn sf-btn--primary" id="introGo">Entra nella mappa</button>
   </div>
 </div>
+<script>/* introPresto */(function(){var el=document.getElementById("intro"),q=0;if(!el)return;function segna(){q=1;el.classList.add("is-attesa")}function tasto(e){if(e.key==="Escape"||e.key==="Enter"||e.key===" ")segna()}el.addEventListener("click",segna);addEventListener("keydown",tasto);document.addEventListener("DOMContentLoaded",function(){el.removeEventListener("click",segna);removeEventListener("keydown",tasto);el.classList.remove("is-attesa");if(q&&!el.hidden&&!el.classList.contains("is-out"))el.click()})})();</script>
+<style>#intro.is-attesa,#intro.is-attesa *{cursor:progress}</style>
 <script src="installa.js?v=d58fd040"></script>
 <script src="config.js?v=4128ec0e"></script>
 <script src="cloud.js?v=46d35d3c"></script>
