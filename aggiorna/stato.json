@@ -1,8 +1,8 @@
 {
- "quando": "2026-12-28T14:42:02.362Z",
+ "quando": "2026-12-29T08:48:35.025Z",
  "fonti": {
   "pasolini": {
-   "letti": 19,
+   "letti": 20,
    "entrati": 8,
    "gia_a_mano": 6
   },
@@ -12,18 +12,18 @@
    "gia_a_mano": 4
   },
   "triestecultura": {
-   "letti": 10,
+   "letti": 9,
    "entrati": 3,
-   "gia_a_mano": 5
+   "gia_a_mano": 4
   },
   "ortoteatro": {
-   "letti": 66,
+   "letti": 62,
    "entrati": 14,
-   "gia_a_mano": 21
+   "gia_a_mano": 18
   },
   "ert": {
    "letti": 126,
-   "entrati": 20,
+   "entrati": 22,
    "gia_a_mano": 24
   },
   "sagrefvg": {
@@ -33,21 +33,21 @@
   },
   "tfvg": {
    "letti": 638,
-   "entrati": 309,
-   "gia_a_mano": 21,
+   "entrati": 286,
+   "gia_a_mano": 19,
    "raccolta_del": "2026-12-23",
    "scartati": {
     "dura più di 45 giorni": 107,
     "luogo non preciso": 43,
     "più comuni": 3
    },
-   "gia_in_altra_fonte": 6
+   "gia_in_altra_fonte": 5
   },
   "proloco": {
-   "letti": 28,
+   "letti": 27,
    "entrati": 3,
    "gia_a_mano": 0,
-   "schede_lette": 0,
+   "schede_lette": 8,
    "scartati": {
     "senza punto sulla mappa": 7,
     "dura più di 45 giorni": 2,
@@ -58,8 +58,8 @@
   }
  },
  "fallimenti": {},
- "totale": 366,
- "da_controllare": 28,
+ "totale": 345,
+ "da_controllare": 29,
  "categorie_non_previste": [
   "ortoteatro: Piancavallo",
   "triestecultura: Concerto"
