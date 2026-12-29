@@ -877,6 +877,7 @@ function sheet(html, same = false) {
   html ? hOpen(linkId()) : hClose();
   const keep = html && same && document.querySelector('.sf-sheet') ? document.querySelector('.sf-sheet').scrollTop : 0; if (!html) full = false;
   $('sheetWrap').innerHTML = html ? `<div class="sf-sheet ${full ? 'is-full' : ''}"><button class="sf-sheet__grip" id="grip" aria-label="Allarga o riduci la scheda"></button>${html}</div>` : ''; $('dock').hidden = !!html;
+  { const forma = !!(html && ($('nt') || $('mt'))); $('app').classList.toggle('is-forming', forma); if (!forma) provVia(); }   /* v46.12: chiuso il modulo, il provvisorio se ne va */
   const el = document.querySelector('.sf-sheet'); if (!el) return;
   el.scrollTop = keep;
   const set = v => { full = v; el.classList.toggle('is-full', v); };
@@ -910,6 +911,7 @@ function open(id, move = true) {
     ${live ? (left(e) <= 30 ? `<span class="sf-tag">Finisce tra ${left(e)}'</span>` : `<span class="sf-tag"><span class="sf-dot" aria-hidden="true"></span>Live</span>`) : ''}</div>
     ${isPlace(e) ? stamp(e, 'in-sheet') : ''}<h2 class="sf-display-l" style="margin-top:12px">${esc(e.t)}</h2>${e.fur ? `<p class="fur">par furlan: ${esc(e.fur)}</p>` : ''}
     ${on && isFinite(e.e) ? `<span class="stamp-go ${fresh === id ? 'is-new' : ''}" aria-hidden="true">Ci vado!</span>` : ''}<div class="sf-label">${esc(isPlace(e) ? (e.wn || e.p) : span(e))}</div>
+    ${e.mine && e.user ? `<div class="tuo" id="tuo"><span class="tuo__t"><b>L’hai attaccato tu</b>Si stacca da solo ${dayName(e.e).toLowerCase()} alle ${hm(e.e)}.<span class="tuo__piu"> Finito prima? Toglilo.</span></span><button type="button" class="sf-btn" id="del" aria-live="polite"><i class="ti ti-trash" aria-hidden="true"></i>Stacca</button></div>` : ''}
     ${isPlace(e) ? '' : `<div class="prices">${price(e, true)}${sagraTag(e)}${kid(e, true)}</div>`}
     ${e.pic?.f ? `<figure class="shot"><span class="sf-card__tape" aria-hidden="true"></span><img src="${esc(e.pic.f)}" alt="${esc(e.pic.cap || e.t)}" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption>${e.pic.cap ? esc(e.pic.cap) + ' · ' : ''}Foto: <a href="${esc(e.pic.pg)}" target="_blank" rel="noopener">${esc(e.pic.c)}</a></figcaption></figure>` : ''}
     ${e.ph ? `<figure class="shot"><span class="sf-card__tape" aria-hidden="true"></span><img src="${esc(e.ph)}" alt="Foto di ${esc(e.t)}"><figcaption>Foto di @${esc(e.mine ? me() : e.user)}</figcaption></figure>` : ''}
@@ -932,7 +934,7 @@ function open(id, move = true) {
     ${e.user && !e.mine ? `<div class="still"><p class="sf-small">È ancora così? ${cloud ? (R.still[id] || 0) : ok ? 1 : 0} ${(cloud ? (R.still[id] || 0) : ok ? 1 : 0) === 1 ? 'persona conferma' : 'persone confermano'}.</p><button class="sf-btn ${ok ? 'sf-btn--primary' : ''}" id="ok"><i class="ti ti-check" aria-hidden="true"></i>${ok ? 'Confermato' : 'C’è ancora'}</button><button class="sf-btn sf-btn--ghost" id="gone">Finito</button></div>` : ''}
     <div class="sf-sheet__actions">
       <button class="sf-btn" id="share"><i class="ti ti-share" aria-hidden="true"></i>Invita</button><span style="flex:1"></span>
-      ${e.mine ? `<button class="sf-btn sf-btn--ghost sf-btn--danger" id="del"><i class="ti ti-trash" aria-hidden="true"></i>Stacca</button>` : `<button class="sf-btn sf-btn--ghost rep-b" id="rep" type="button"><i class="ti ti-flag" aria-hidden="true"></i>Segnala</button>`}</div>
+      ${e.mine ? '' : `<button class="sf-btn sf-btn--ghost rep-b" id="rep" type="button"><i class="ti ti-flag" aria-hidden="true"></i>Segnala</button>`}</div>
     <div class="wall"><h3 class="sf-headline">Bacheca</h3>
       ${ns.length ? ns.map(n => `<div class="note"><b>${face(n.f)}@${esc(n.u)}</b><p>${esc(n.t)}</p></div>`).join('') : `<p class="sf-small" style="color:var(--text-secondary);margin:0">Ancora nessun messaggio. Scrivi il primo.</p>`}
       <form class="say" id="say"><input class="sf-input" id="sayT" maxlength="120" placeholder="Scrivi sulla bacheca" aria-label="Scrivi sulla bacheca"><button class="sf-btn sf-btn--primary" aria-label="Attacca il messaggio"><i class="ti ti-send" aria-hidden="true"></i></button></form>
@@ -958,7 +960,7 @@ function open(id, move = true) {
     if (cloud) { R.still[id] = Math.max(0, (R.still[id] || 0) + (ok ? -1 : 1)); cloud.still(id, !ok).then(sync, fail); } open(id, false); };
   if ($('gone')) $('gone').onclick = () => { if (needNick()) return; if (cloud) cloud.still(id, false).then(sync, fail); toast('Grazie della segnalazione!'); };
   if ($('rep')) $('rep').onclick = () => openReport(e);
-  if ($('del')) $('del').onclick = () => { if (cloud) { R.pins = R.pins.filter(x => x.id !== id); cloud.delPin(id, e.photo || null).then(sync, fail); } else { mine = mine.filter(x => x.id !== id); store.set('pins', mine); } close(); toast('Pin staccato.'); };
+  dueTocchi($('del'), e, '<i class="ti ti-trash" aria-hidden="true"></i>Sicuro? Stacca');
   $('share').onclick = () => passa(e);
 
   $('say').onsubmit = ev => { ev.preventDefault(); const t = $('sayT').value.trim(); if (!t) return;
@@ -969,6 +971,13 @@ function open(id, move = true) {
   if (move) focusOn(e);
 }
 /* l'invito a un evento o a un pin: il foglio di condivisione del telefono, altrimenti copia negli appunti */
+/* v46.12 · staccare il proprio pin: un posto solo che lo fa, e due tocchi per farlo (il primo chiede conferma, dopo 4 secondi torna com'era) */
+function stacca(e) { const id = e.id;
+  if (cloud) { R.pins = R.pins.filter(x => x.id !== id); cloud.delPin(id, e.photo || null).then(sync, fail); } else { mine = mine.filter(x => x.id !== id); store.set('pins', mine); }
+  close(); toast('Pin staccato.'); }
+function dueTocchi(b, e, chiede) { if (!b) return; const prima = b.innerHTML; let t = 0;
+  b.onclick = () => { if (b.classList.contains('is-sicuro')) { clearTimeout(t); return stacca(byId(e.id) || e); }
+    b.classList.add('is-sicuro'); b.innerHTML = chiede; t = setTimeout(() => { if (!b.isConnected) return; b.classList.remove('is-sicuro'); b.innerHTML = prima; }, 4000); }; }
 function passa(e) {
   const url = shareUrl(e), t = `${e.t}\n${isFinite(e.e) ? span(e) + ', ' : ''}${e.p}${e.a && e.a !== e.p ? ' (' + e.a + ')' : ''}\nCi vediamo lì?`;
   const copy = () => (navigator.clipboard?.writeText(t + '\n' + (url || gmaps(e))) ?? Promise.reject()).then(() => toast(url ? 'Invito copiato, con il link alla scheda: incollalo in chat.' : 'Invito copiato: incollalo in chat.'), () => toast('Copia non riuscita su questo dispositivo.'));
@@ -983,10 +992,11 @@ function fatto(e) {
     <div class="fatto" id="fatto"><span class="fatto__m">${foglio('festa')}</span><div class="fatto__t"><h2 class="sf-title" id="fattoT">Attaccato!</h2>
     <p><b>${esc(e.t)}</b> è sulla mappa. Si stacca ${dayName(e.e).toLowerCase()} alle ${hm(e.e)}.</p></div>
     <div class="fatto__b"><button class="sf-btn sf-btn--primary" id="fattoGira"><i class="ti ti-share" aria-hidden="true"></i>Fallo girare</button><button class="sf-btn" id="fattoOk">A posto così</button></div>
-    <button type="button" class="fatto__v" id="fattoVedi">Guarda il foglietto</button></div>`);
+    <div class="fatto__r"><button type="button" class="fatto__v" id="fattoVedi">Guarda il foglietto</button><button type="button" class="fatto__s" id="fattoStacca" aria-live="polite"><i class="ti ti-trash" aria-hidden="true"></i>Hai sbagliato? Staccalo</button></div></div>`);
   $('x').onclick = $('fattoOk').onclick = close;
   $('fattoGira').onclick = () => passa(byId(selected) || e);
   $('fattoVedi').onclick = () => { const x = byId(selected) || e; open(x.id, false); };
+  dueTocchi($('fattoStacca'), e, '<i class="ti ti-trash" aria-hidden="true"></i>Sicuro? Tocca ancora');
   focusOn(e);
 }
 function close(stay) { const b = back; back = null; selected = null; sheet(''); line(null);
@@ -1339,6 +1349,7 @@ const instWire = () => { if ($('instB')) $('instB').onclick = instChiedi; };
 if (inst) addEventListener('sf-install', () => { if (view === 'me' && !document.activeElement?.matches?.('input,textarea')) drawPanel(); });
 function drawPanel() {
   const p = $('panel'), v = view === 'map' ? 'list' : view;
+  if (v !== 'me') p._me = null;
   p.classList.toggle('is-on', view !== 'map');
   $('app').classList.toggle('on-board', view !== 'map'); $('app').dataset.view = view;
   if (v === 'list') { const vicini = near && !!origin();
@@ -1376,7 +1387,7 @@ function drawPanel() {
   } else {
     const pins = (cloud ? R.pins.filter(e => e.mine) : mine).filter(e => e.e > Date.now()), wrote = Object.values(myNotes).reduce((n, a) => n + a.length, 0), F = favList();
     const fsub = (t, a, f) => a.length ? (F.kinds > 1 ? `<div class="group is-sub">${t} · ${a.length}</div>` : '') + a.map(f).join('') : '';
-    p.innerHTML = `<h2 class="sf-title">Profilo</h2><p class="sf-small lead">Il nome con cui firmi pin e messaggi, e il posto da cui parti.</p>
+    const H = `<h2 class="sf-title">Profilo</h2><p class="sf-small lead">Il nome con cui firmi pin e messaggi, e il posto da cui parti.</p>
       <form class="nick" id="nickF"><label class="sf-field"><span>Soprannome</span><input class="sf-input" id="nick" maxlength="20" placeholder="Es. marta.ud" value="${esc(nick)}"></label><button class="sf-btn sf-btn--primary">Salva</button></form>
       ${accBlock()}
       <div class="timbrini" id="conti">${[['fav', 'cuorepieno', F.n, 'preferiti'], ['pin', 'puntina', pins.length, 'pin'], ['go', 'passi', going.length, 'ci vado'], ['msg', 'fumetti', wrote, 'messaggi']].map(([k, ic, n, t]) => `<button type="button" data-k="${k}" class="${n ? '' : 'is-0'}" aria-label="${t}: ${n || 'ancora niente'}"${k === 'msg' ? ' tabindex="-1"' : ''}><span class="timbrini__o" aria-hidden="true">${ART[ic] || ''}</span>${n ? `<b aria-hidden="true">${n}</b>` : ''}<small aria-hidden="true">${t}</small></button>`).join('')}</div>
@@ -1390,6 +1401,9 @@ function drawPanel() {
       <div class="group" id="gPin">I tuoi pin · ${pins.length}</div>
       ${pins.length ? pins.map(row).join('') : `<div class="empty sf-body" style="margin-top:12px">Non hai ancora attaccato niente. Premi «Attacca» sulla mappa.</div>`}
       <p class="sf-small" style="color:var(--text-muted);margin-top:24px">${cloud ? 'Pin, messaggi, voti e soprannome li vede chi usa la mappa. La tua posizione no: resta su questo dispositivo.' : 'In questo prototipo pin, messaggi e profilo restano solo su questo dispositivo.'}</p>`;
+    /* v46.12: da ospite, col pulsante di Google montato, un Profilo identico non si riscrive (il pulsante è un iframe: se sparisce mentre la sua finestrella è aperta, l'accesso si perde) */
+    { const g = $('accG'); if (g && g.isConnected && !g.hidden && (p._me === H || g.dataset.google === 'finestra')) return; }   /* 'finestra': lo mette cloud.js dal clic fino alla risposta di Google */
+    p._me = H; p.innerHTML = H;
     accWire(); instWire(); privWire();
     $('conti').onclick = ev => { const b = ev.target.closest('button'), k = b && b.dataset.k; if (k === 'go') setView('saved'); else if (k === 'fav' || k === 'pin') $(k === 'fav' ? 'gFav' : 'gPin').scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }); };   /* v43 · i numeri portano alle loro liste */
     $('nickF').onsubmit = ev => { ev.preventDefault(); nick = $('nick').value.trim().replace(/^@/, '').slice(0, 24); store.set('nick', nick); toast(nick ? 'Mandi @' + nick + '!' : 'Soprannome tolto.'); if (cloud && nick) cloud.nick(nick).then(sync, fail); };
@@ -1500,6 +1514,7 @@ function markForm() {
   </form>`);
   $('x').onclick = close;
   $('mt').oninput = () => { $('mc').textContent = $('mt').value.length + ' / 140'; };
+  provDraw(); setTimeout(provCentra, calm.matches ? 0 : 340);   /* v46.12: anche il puntino della nota resta dove l'hai messo */
   setTimeout(() => $('mt')?.focus(), 60);
   $('mf').onsubmit = ev => { ev.preventDefault(); if (needNick()) return;
     const t = $('mt').value.trim().replace(/\s+/g, ' '); if (t.length < 3) { $('mtErr').hidden = false; $('mt').focus(); return; }
@@ -1601,6 +1616,24 @@ $('placeOk').onclick = () => {
   if (mode === 'note') return markForm();
   pinForm();
 };
+/* v46.12 · pin provvisorio: sta sul punto scelto finché il modulo è aperto, col simbolo e il titolo di quello che si sta scrivendo */
+let prov = null;
+const provVia = () => { if (prov) { prov.remove(); prov = null; } };
+const provDraw = () => { const nota = !!$('mt'); if (!draft.at || !($('nt') || nota)) return provVia();
+  if (!prov) { const el = document.createElement('div'); el.className = 'prov-mk' + (nota ? ' is-nota' : ''); el.setAttribute('aria-hidden', 'true'); prov = new maplibregl.Marker(nota ? { element: el, anchor: 'center' } : { element: el, anchor: 'bottom', offset: [0, -8] }).setLngLat([draft.at.lng, draft.at.lat]).addTo(map); el.style.zIndex = 12; }
+  else prov.setLngLat([draft.at.lng, draft.at.lat]);
+  if (nota) { if (!prov.getElement().firstChild) prov.getElement().innerHTML = '<div class="prov-in"><span class="dot l1"></span></div>'; return; }   /* la nota: il suo puntino, già lì */
+  const t = $('nt').value.trim(), e = { id: 'prov', c: 'utenti', k: draft.cat, user: 'tu', t: t || '' };
+  const k = draft.cat + '|' + symKey(e), el = prov.getElement(), cambia = el.dataset.k && el.dataset.k !== k; el.dataset.k = k;
+  el.innerHTML = `<div class="prov-in${cambia ? ' is-cambia' : ''}"><div class="sf-pin c-utenti is-user is-prov t0" style="--size-pin:46px;font-size:25px"><span class="pin-k c-${draft.cat}"></span>${sym(e)}<span class="pin-h pin-t">${esc(t || 'il tuo pin')}</span></div></div>`; };
+/* su telefono il punto va al centro della striscia di mappa rimasta sopra il modulo; su PC si sposta solo se il modulo lo copre */
+const provCentra = () => { const sh = document.querySelector('.sf-sheet'); if (!sh || !draft.at || !($('nt') || $('mt'))) return;
+  const mr = map.getContainer().getBoundingClientRect(), tb = document.querySelector('.top')?.getBoundingClientRect(), sr = sh.getBoundingClientRect();
+  if (wide.matches) { const p = map.project([draft.at.lng, draft.at.lat]), x = p.x + mr.left, y = p.y + mr.top, sotto = x > sr.left - 40 && x < sr.right + 40 && y > sr.top - 90; if (!sotto && p.x > 60 && p.y > 110 && p.x < mr.width - 60 && p.y < mr.height - 40) return;
+    const libero = (sr.right + mr.right) / 2;   /* il centro della mappa rimasta libera a destra del modulo */
+    return map.easeTo({ center: [draft.at.lng, draft.at.lat], offset: [sotto && sr.right < mr.right - 200 ? libero - (mr.left + mr.width / 2) : 0, 30], duration: calm.matches ? 0 : 350 }); }
+  const su = Math.max(mr.top, tb ? tb.bottom : 0), cy = (su + sr.top) / 2 + 26;   /* il foglietto sta sopra il punto: il punto va un po' sotto il centro */
+  map.easeTo({ center: [draft.at.lng, draft.at.lat], offset: [0, cy - (mr.top + mr.height / 2)], duration: calm.matches ? 0 : 350 }); };
 /* pre: i campi salvati prima di partire per Google ({ t, np, na, nh, nx, more }); il punto e le scelte stanno già in draft */
 function pinForm(pre) {
   const chips = Object.entries(CATS).filter(([k]) => k !== 'utenti');
@@ -1610,6 +1643,7 @@ function pinForm(pre) {
   sheet(`<button class="sf-iconbtn sheet-x" id="x" aria-label="Chiudi"><i class="ti ti-x" aria-hidden="true"></i></button>
   <form class="sf-form" id="f" novalidate>
     <h2 class="sf-title">Attacca un pin</h2>
+    <p class="prov-dice"><i class="ti ti-arrow-up" aria-hidden="true"></i>Lo vedi già sulla mappa: cambia mentre scrivi, resta lì quando attacchi.</p>
     <div class="dove" id="dove"><i class="ti ti-map-pin" aria-hidden="true"></i><span id="doveT">${esc(draft.via)}</span><button type="button" class="dove-fix" id="doveFix" aria-expanded="false" aria-controls="doveIn">Correggi</button></div>
     <div class="dove-in" id="doveIn" hidden>
       <label class="sf-field"><span>Nome del posto, se ce l’ha</span><input class="sf-input" id="np" maxlength="60" placeholder="Es. Parco Moretti"></label>
@@ -1636,6 +1670,7 @@ function pinForm(pre) {
   $('np').oninput = doveDraw; $('na').oninput = () => { draft.viaMia = true; doveDraw(); }; doveDraw();
   if (!pre) viaDi(at).then(v => { if (!v || draft.viaMia || !$('na') || draft.at.lng.toFixed(5) != at[0]) return; draft.via = v; $('na').value = v; $('naHelp').textContent = 'La via l’ho letta da OpenStreetMap: correggila se non è quella giusta.'; doveDraw(); });
   $('nt').oninput = () => { $('nt').classList.remove('is-error'); $('ntErr').hidden = true; };
+  provDraw(); $('nc').addEventListener('click', provDraw); $('nt').addEventListener('input', provDraw); setTimeout(provCentra, calm.matches ? 0 : 340);   /* v46.12 */
   /* foto: scattata o scelta, ridotta a 900 px sul dispositivo prima di salvarla */
   draft.ph = null;
   const phDraw = () => { const box = $('phBox'); if (!box) return;

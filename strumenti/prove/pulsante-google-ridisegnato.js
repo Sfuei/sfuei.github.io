@@ -13,7 +13,7 @@ const GSI = `window.__g = { init: 0, btn: [] }; window.google = { accounts: { id
   const p = await ctx.newPage();
   await p.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] }));
   await p.route('https://accounts.google.com/**', r => /\/gsi\/client/.test(r.request().url()) ? r.fulfill({ contentType: 'text/javascript', body: GSI }) : r.fulfill({ contentType: 'text/html', body: '' }));
-  await p.route('**/auth/v1/token?grant_type=id_token', async r => { const z = await p.evaluate(() => JSON.parse(localStorage.getItem('sfuei.session')));
+  await p.route('**/auth/v1/token?grant_type=id_token', async r => { const z = await p.evaluate(() => JSON.parse(localStorage.getItem('sfuei.session'))) || { access_token: 'finto.finto.finto', refresh_token: 'finto', expires_at: Math.floor(Date.now() / 1000) + 3600, uid: '00000000-0000-4000-8000-000000000001' };   /* ospite che non ha ancora una sessione: il server ne darebbe una nuova */
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ access_token: z.access_token, refresh_token: z.refresh_token, expires_at: z.expires_at, expires_in: 3600, token_type: 'bearer', user: { id: z.uid, is_anonymous: false, email: 'prova@example.com', user_metadata: { full_name: 'Prova Finta' } } }) }); });
   const con = []; p.on('console', m => { if (/accesso con Google/.test(m.text())) con.push(m.text().slice(0, 110)); });
   await p.goto(U, { waitUntil: 'load' }); await p.waitForTimeout(4500); if (await p.isVisible('#introGo').catch(() => false)) { await p.click('#introGo'); await p.waitForTimeout(1500); }
