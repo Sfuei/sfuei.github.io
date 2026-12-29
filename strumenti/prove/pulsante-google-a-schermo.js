@@ -10,7 +10,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
 const GSI = `window.__g = { init: 0, btn: [] }; window.google = { accounts: { id: {
   initialize(c) { __g.init++; __g.cfg = c; },
   renderButton(el, o) { __g.btn.push(o); el.innerHTML = '<div role="button" tabindex="0" class="g-finto" style="display:flex;align-items:center;justify-content:center;height:40px;width:' + o.width + 'px;background:#131314;color:#e3e3e3;border-radius:4px;font:500 14px Roboto,arial,sans-serif;cursor:pointer">Continua con Google</div>';
-    el.firstChild.onclick = () => __g.cfg.callback({ credential: 'gettone.finto.xyz', select_by: 'btn', state: o.state }); } } } };`;
+    el.firstChild.onclick = () => { if (o.click_listener) o.click_listener(); window.__aperto = window.SFCloud && SFCloud.googleOpen && SFCloud.googleOpen(); return __g.cfg.callback({ credential: 'gettone.finto.xyz', select_by: 'btn', state: o.state }); }; } } } };`;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'], proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
   const errs = [];

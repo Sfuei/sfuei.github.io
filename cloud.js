@@ -63,7 +63,9 @@ window.SFCloud = (() => {
      Lo script di Google si scarica solo quando serve disegnare il pulsante. Il nonce va a Google già passato per
      SHA-256 (esadecimale) e a Supabase in chiaro: Supabase rifà il conto e li confronta. */
   const GID = cfg.google || '266986694624-am68f233rfanlq30ivs5idf3c7ilu9jh.apps.googleusercontent.com';
-  const gsi = { p: null, nonce: null, used: true, keeps: new Map(), n: 0 };
+  const gsi = { p: null, nonce: null, used: true, keeps: new Map(), n: 0, open: 0 };
+  /* dal clic sul pulsante fino alla risposta di Google (al massimo due minuti) la finestrella si considera aperta */
+  const gsiOpen = () => gsi.open > 0 && Date.now() - gsi.open < 120e3;
   const gsiLoad = () => gsi.p ||= new Promise((ok, no) => { if (window.google?.accounts?.id) return ok();
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client?hl=it'; s.async = true;
     s.onload = () => window.google?.accounts?.id ? ok() : no(new Error('lo script di Google non ha dato il pulsante'));
@@ -75,7 +77,8 @@ window.SFCloud = (() => {
   let gsiBusy = false;
   const gsiBack = async resp => {
     if (gsiBusy) return; gsiBusy = true;
-    const kp = gsi.keeps.get(resp?.state) ?? null, nonce = gsi.nonce; gsi.used = true;
+    const kp = gsi.keeps.get(resp?.state) ?? null, nonce = gsi.nonce; gsi.used = true; gsi.open = 0;
+    console.info('accesso con Google: Google ha risposto, ' + (resp?.credential ? 'porto il gettone a Supabase' : 'ma senza gettone'));
     try {
       if (!resp?.credential) throw new Error('Google non ha reso il gettone');
       const base = { provider: 'google', id_token: resp.credential, nonce };
@@ -90,6 +93,7 @@ window.SFCloud = (() => {
       } else s = await gsiToken(base);
       if (!s?.access_token || !s.user?.id) throw new Error('risposta senza sessione');
       other = !!before && s.user.id !== before; keep(s);
+      console.info('accesso con Google: riuscito (' + (before && !other ? 'collegato al profilo di prima' : 'entrato nel profilo di Google') + ')');
       landedNow({ how: before && !other ? 'linked' : 'entered', other, keep: kp, inpage: true });
     } catch (err) { console.warn('accesso con Google:', err); landedNow({ how: 'failed', other: false, keep: kp, error: err.message, inpage: true }); }
     finally { gsiBusy = false; }
@@ -156,6 +160,9 @@ window.SFCloud = (() => {
       try { await gsiLoad(); } catch (err) { console.warn('pulsante di Google:', err.message); return false; }
       if (named()) return false;
       const g = window.google.accounts.id;
+      /* il pulsante vero è un riquadro di Google: è lui che apre la finestrella e riceve la risposta. Se la pagina lo
+         butta e lo rifà a finestrella aperta, la risposta non arriva a nessuno e non succede niente */
+      if (gsiOpen()) console.warn('accesso con Google: il pulsante viene ridisegnato mentre la finestrella di Google è aperta: la risposta può perdersi');
       if (gsi.used) { gsi.nonce = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join(''); gsi.used = false;
         g.initialize({ client_id: GID, nonce: await hex(gsi.nonce), ux_mode: 'popup', auto_select: false,
           callback: r => { document.querySelectorAll('[data-google]').forEach(x => { x.dataset.google = 'attesa'; });
@@ -163,8 +170,12 @@ window.SFCloud = (() => {
       const state = 'b' + (++gsi.n); gsi.keeps.set(state, o.keep ?? null);
       const w = Math.max(200, Math.min(400, Math.round(+o.width || el.clientWidth || 300)));
       el.textContent = ''; el.dataset.google = 'pronto';
-      g.renderButton(el, { type: 'standard', theme: 'filled_black', shape: 'rectangular', text: 'continue_with', size: 'large', logo_alignment: 'left', width: w, locale: 'it', state });
+      g.renderButton(el, { type: 'standard', theme: 'filled_black', shape: 'rectangular', text: 'continue_with', size: 'large', logo_alignment: 'left', width: w, locale: 'it', state,
+        click_listener: () => { gsi.open = Date.now(); if (el.isConnected) el.dataset.google = 'finestra'; console.info('accesso con Google: clic sul pulsante, si apre la finestrella'); } });
       return true; },
+    /* googleOpen() → true dal clic sul pulsante di Google fino alla sua risposta (o per due minuti): in quel tempo il
+       contenitore passato a googleButton non va tolto né riscritto, altrimenti la risposta di Google si perde */
+    googleOpen: () => gsiOpen(),
     async logout() { if (!named()) return false; const s = ses; keep(null);
       try { await call('/auth/v1/logout?scope=local', { method: 'POST' }, s.access_token); } catch (err) { console.warn(err); } return true; },
     async profile() { if (!ses) return null; const s = await session();
