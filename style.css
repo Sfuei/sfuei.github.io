@@ -2179,5 +2179,25 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 @keyframes fg-sbircia{0%,44%,56%,100%{transform:none}47%,53%{transform:translate(1.1px,-.35px)}}
 @media (prefers-reduced-motion:reduce){:root:root .top .brand .fg-occhi,:root:root .top .brand .fg-occhi ellipse{animation:none}}
 
+/* v46.9 · CARTELLINI: pillole col bordo nero intero e un pelo più piccole; posti e note insieme dopo i puntini */
+:root:root #cats .sf-chip.c-poi{margin-left:13px}
+:root:root #cats .sf-chip.c-poi::before{content:"";position:absolute;left:-10px;top:5px;bottom:5px;border-left:2px dotted var(--ink);opacity:.55}
+:root:root #cats .sf-chip.c-note{margin-left:0}
+:root:root:root #cats .sf-chip.is-special{border:2px solid var(--ink)!important;border-image:none!important;border-radius:999px;height:30px;min-height:30px;font-size:14px;padding:0 12px 0 8px;margin-left:0;box-shadow:3px 3px 0 0 var(--ink);align-self:center}
+:root:root:root #cats .sf-chip.is-special::before{display:none}
+:root:root:root #cats .sf-chip.is-special svg{width:17px;height:17px}
+:root:root:root #cats .sf-chip.is-special[aria-pressed="true"]{box-shadow:4px 4px 0 0 var(--ink)}
+:root:root:root #cats .sf-chip.is-special:not(.is-on){box-shadow:none}
+
+/* v46.9 · SALTA L'APERTURA: sempre in vista, in alto a destra */
+:root:root .intro-salta{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:2;display:inline-flex;align-items:center;gap:1px;height:34px;padding:0 7px 1px 12px;background:var(--field);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 0 var(--ink);font-family:var(--font-block);font-size:18px;line-height:1;letter-spacing:.02em;text-transform:lowercase;cursor:pointer;rotate:1.5deg;-webkit-tap-highlight-color:transparent}
+:root:root .intro-salta i{font-size:17px}
+:root:root .intro-salta:active{translate:1px 1px;box-shadow:2px 2px 0 0 var(--ink)}
+:root:root .intro-salta:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+/* v46.9 · OCCHI CHE SEGUONO il mouse o l'ultimo tocco (le misure sono in unità del disegno) */
+:root:root:root .top .brand.segue .fg-occhi ellipse{animation:none;transform:translate(calc(var(--ox,0) * 1px),calc(var(--oy,0) * 1px));transition:transform .16s ease-out}
+@media (prefers-reduced-motion:reduce){:root:root:root .top .brand.segue .fg-occhi ellipse{transition:none}}
+
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}

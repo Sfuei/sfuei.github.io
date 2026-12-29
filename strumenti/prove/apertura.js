@@ -22,5 +22,17 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FAIL ') + t); if
     await p.screenshot({ path: '/tmp/t/apertura-' + nome + '.png' });
     await p.click('#introGo'); await p.waitForTimeout(2500);
     ok(!(await p.isVisible('#introGo').catch(() => false)) && await p.isVisible('#add').catch(() => false) && await p.locator('.mk').count() > 0, nome + ': il pulsante porta alla mappa, con i segnaposto');
+    { // v46.9 · l'apertura si salta: persona nuova, pulsante «salta» dal primo istante; un tocco sui foglietti non chiude; Esc entra nella mappa
+      const q = await (await b.newContext({ ...vp, locale: 'it-IT', timezoneId: 'Europe/Rome', deviceScaleFactor: 1 })).newPage();
+      await q.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] }));
+      await q.goto(U, { waitUntil: 'domcontentloaded' }); await q.waitForSelector('#introSalta', { state: 'visible', timeout: 8000 }).catch(() => {});
+      const s0 = await q.evaluate(() => { const e = document.querySelector('#introSalta'), r = e?.getBoundingClientRect(); return r ? { vis: r.width > 0 && r.top >= 0 && r.right <= innerWidth, w: Math.round(r.width), h: Math.round(r.height), go: (g => !!g && g.getBoundingClientRect().width > 0 && +getComputedStyle(g).opacity > 0.9)(document.querySelector('#introGo')) } : null; });
+      ok(!!s0 && s0.vis, nome + ': persona nuova, il pulsante per saltare c\'è subito (' + JSON.stringify(s0) + ')'); await q.screenshot({ path: '/tmp/t/apertura-' + nome + '-salta.png' });
+      await q.locator('#introSteps').click({ position: { x: 20, y: 20 }, force: true }).catch(() => {}); await q.waitForTimeout(700);
+      ok(await q.isVisible('#intro') && await q.isVisible('#introGo'), nome + ': un tocco sui foglietti non chiude l\'apertura e il pulsante per entrare è lì');
+      await q.keyboard.press('Escape'); await q.waitForTimeout(2000);
+      ok(!(await q.isVisible('#intro').catch(() => false)) && await q.isVisible('#add').catch(() => false), nome + ': Esc salta l\'apertura e si è sulla mappa');
+      const r2 = await (async () => { const z = await q.context().newPage(); await z.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] })); await z.goto(U, { waitUntil: 'domcontentloaded' }); await z.waitForSelector('#introSalta', { state: 'visible', timeout: 3000 }).catch(() => {}); await z.click('#introSalta').catch(() => {}); await z.waitForTimeout(2000); return !(await z.isVisible('#intro').catch(() => false)) && await z.isVisible('#add').catch(() => false); })();
+      console.log('     riaperta subito dopo nello stesso browser, sulla mappa (con o senza apertura): ' + r2); await q.context().close(); }
     ok(!errs.length, nome + ': nessun errore di pagina' + (errs.length ? ' (' + errs.join(' | ') + ')' : '')); await p.close(); }
   await b.close(); process.exit(bad ? 1 : 0); })();

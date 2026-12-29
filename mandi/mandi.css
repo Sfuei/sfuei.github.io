@@ -16,7 +16,7 @@
   --snap:cubic-bezier(.3,1.4,.5,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:hidden}
 body{margin:0;background-color:var(--wall);background-image:url(a/muro.svg),var(--grain);background-size:320px 320px,auto;
   color:var(--ink);font:400 17px/1.5 var(--testo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,p,ol,figure,blockquote{margin:0}
@@ -28,6 +28,8 @@ a{color:inherit}
 .ti-map-2::before{content:"\eae7"}.ti-plus::before{content:"\eb0b"}.ti-share-3::before{content:"\f7bd"}
 
 main{max-width:1080px;margin:0 auto;padding:0 20px}
+/* su telefono niente esce di lato, nemmeno mentre i fogli si attaccano */
+@media (max-width:859px){main{overflow-x:clip}}
 
 /* ── puntina ── */
 .puntina{position:absolute;left:50%;top:-9px;width:17px;height:17px;margin-left:-8px;border-radius:var(--blob);background:var(--ink);box-shadow:0 2px 0 0 rgba(10,10,10,.18)}
@@ -154,7 +156,7 @@ h1{font:400 clamp(50px,14.5vw,84px)/.92 var(--blocco);letter-spacing:.005em;marg
   .foglio--primo .puntina{animation:cade .3s .34s var(--snap) both}
   .foto--mappa{animation:attacca2 .42s .16s var(--snap) both}
   @keyframes attacca{from{opacity:0;transform:rotate(-4deg) scale(1.06)}to{opacity:1;transform:rotate(-.8deg) scale(1)}}
-  @keyframes attacca2{from{opacity:0;transform:rotate(8deg) scale(1.06)}to{opacity:1;transform:rotate(3deg) scale(1)}}
+  @keyframes attacca2{from{opacity:0;transform:rotate(6deg) scale(1.04)}to{opacity:1;transform:rotate(3deg) scale(1)}}
   @keyframes cade{from{opacity:0;transform:translateY(-22px) scale(1.5)}to{opacity:1;transform:none}}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}

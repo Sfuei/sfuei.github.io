@@ -337,9 +337,9 @@ let sagreOn = false;   // il cartellino «Sagre» è in vista?
 function drawCats() {
   const chip = (k, i, n) => `<button class="sf-chip c-${k} ${!only || only === k ? 'is-on' : ''}" data-c="${k}" aria-pressed="${only === k}">${csym(k)}${n}</button>`;
   $('cats').innerHTML = (only ? '<button class="sf-chip all" data-c=""><i class="ti ti-x" aria-hidden="true"></i>Tutte</button>' : '') +
-    Object.entries(CATS).map(([k, c]) => chip(k, c.i, c.n)).join('') +
+    Object.entries(CATS).filter(([k]) => k !== 'utenti').map(([k, c]) => chip(k, c.i, c.n)).join('') + chip('note', 'note', 'Note') + chip('utenti', CATS.utenti.i, CATS.utenti.n) +   /* v46.9 · posti e note insieme, poi la riga delle persone e delle pillole */
     ((sagreOn = hasSagre()) || only === 'sagre' ? `<button class="sf-chip c-sagre is-special ${!only || only === 'sagre' ? 'is-on' : ''}" data-c="sagre" aria-pressed="${only === 'sagre'}">${ART.spiedo}Sagre</button>` : '') +
-    `<button class="sf-chip c-kids is-special ${!only || only === 'kids' ? 'is-on' : ''}" data-c="kids" aria-pressed="${only === 'kids'}">${ART.palloncino}Per i più piccoli</button>` + chip('note', 'note', 'Note');
+    `<button class="sf-chip c-kids is-special ${!only || only === 'kids' ? 'is-on' : ''}" data-c="kids" aria-pressed="${only === 'kids'}">${ART.palloncino}Per i più piccoli</button>`;
 }
 const setOnly = k => { only = k || null; kidsAll = true; kidsFree = false; kidsAge = null; cats = new Set(only ? [only] : ALLC); drawCats(); drawDays(); if (only && only !== 'note') closeMark(); render();
   if (only) $('cats').querySelector(`[data-c="${only}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); else $('cats').scrollLeft = 0;
@@ -1705,8 +1705,12 @@ function render() {
   else if (seen) { el.classList.add('is-short'); setTimeout(out, calm.matches ? 700 : 1750); }
   { const visto = () => { if (!document.hidden) store.set('visto', Date.now()); }; visto(); setInterval(visto, 60000); document.addEventListener('visibilitychange', visto); addEventListener('pagehide', () => store.set('visto', Date.now())); }
   $('introGo').onclick = out;
-  el.onclick = ev => { if (seen || ev.target === el) out(); };
-  addEventListener('keydown', ev => { if (ev.key === 'Escape') out(); });
+  /* v46.9 · si salta subito: «salta» in vista dal primo istante, Invio, Spazio o Esc; un tocco sui foglietti fa arrivare tutto senza aspettare */
+  const svelta = () => el.getAnimations({ subtree: true }).forEach(an => { try { if (isFinite(an.effect.getComputedTiming().endTime)) an.finish(); } catch (err) {} });
+  if (!el.hidden && !seen) { el.insertAdjacentHTML('beforeend', '<button type="button" class="intro-salta" id="introSalta">salta<i class="ti ti-chevron-right" aria-hidden="true"></i></button>'); $('introSalta').onclick = out; }
+  el.onclick = ev => { if (seen || ev.target === el) return out(); if (!ev.target.closest('button')) svelta(); };
+  addEventListener('keydown', ev => { if (el.hidden || ev.metaKey || ev.ctrlKey || ev.altKey) return; if (ev.key === 'Escape') return out();
+    if ((ev.key === 'Enter' || ev.key === ' ') && !(ev.target.closest && ev.target.closest('button'))) { ev.preventDefault(); out(); } });
 }
 addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !$('intro').hidden) return; if ($('place').classList.contains('is-on')) placing(false); else if ($('sheetWrap').firstElementChild) close(); else closeMark(); });
 /* v44.1 · stato del file del mattino: serve già al primo disegno */
@@ -1776,6 +1780,13 @@ if (DD && $('intro')) $('intro').querySelector('.intro-tag')?.insertAdjacentHTML
 /* v48 · all'apertura il simbolo apre gli occhi: è lui che dice mandi */
 $('intro')?.querySelector('.lg-tile .lg-sheet')?.insertAdjacentHTML('beforeend', '<g class="fg-occhi">' + FOGLIO.occhi + '</g>');
 document.querySelectorAll('.brand .lg-tile .lg-sheet').forEach(x => x.insertAdjacentHTML('beforeend', '<g class="fg-occhi">' + FOGLIO.occhi + '</g>'));   /* v46.6 · anche nel logo in alto */
+/* v46.9 · gli occhi del logo in alto seguono il mouse, o l'ultimo tocco del dito. Sul logo guardano dritto; lontano, verso il punto */
+{ const B = document.querySelector('.top .brand'), T = B && B.querySelector('.lg-tile'); let quando = 0, poi = 0;
+  const guarda = (px, py) => { quando = performance.now(); const r = T.getBoundingClientRect(); if (!r.width) return; const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 70);
+    B.style.setProperty('--ox', (-.26 + dx / d * k * 1.05).toFixed(2)); B.style.setProperty('--oy', (-.93 + dy / d * k * 1.25).toFixed(2)); B.classList.add('segue'); };
+  /* al massimo una misura ogni 50 ms, e l'ultima posizione arriva sempre */
+  const su = ev => { const x = ev.clientX, y = ev.clientY; clearTimeout(poi); if (performance.now() - quando >= 50) guarda(x, y); else poi = setTimeout(() => guarda(x, y), 50); };
+  if (T) { addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') su(ev); }, { passive: true }); addEventListener('pointerdown', su, { passive: true }); } }
 /* v41 · il soprannome si riscrive sul server solo se non si sta tornando da Google: entrando in un profilo che c'è già vale il suo */
 if (cloud) { sync(); setInterval(sync, 20e3); addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   if (nick.trim()) Promise.resolve(cloud.landed).then(r => { if (!r || r.how === 'cancelled' || r.how === 'failed') cloud.nick(nick.trim()).catch(() => {}); }, () => {}); }
