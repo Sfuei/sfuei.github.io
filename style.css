@@ -2109,3 +2109,17 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
    un'etichetta rosa. Roberto, 29/12: «voglio sempre i foglietti rosa, al massimo quelli più grandi». L'etichetta è una .pin-h:
    se finisce sopra un altro evento o sotto un comando si toglie da sola, come gli hashtag */
 :root .pin-h.pin-t{top:calc(100% + 9px);transform:translateX(-50%) rotate(-2deg);max-width:170px;overflow:hidden;text-overflow:ellipsis;padding:2px 8px 4px;background:var(--hot);border:1.5px solid var(--ink);box-shadow:2px 2px 0 0 var(--ink);font-family:var(--font-block);font-weight:400;font-size:14.5px;line-height:1.1;letter-spacing:.01em;color:var(--ink);text-shadow:none}
+/* v46.1 · i quattro contatori del Profilo: timbrini tondi col numero in un bollino sul bordo, come i mucchi sulla mappa.
+   Niente riquadri e niente zeri (Roberto, 29/12): a zero il timbro è tratteggiato e sbiadito, senza numero */
+:root .timbrini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:24px 0 26px;color:var(--ink)}
+:root .timbrini button{--k:var(--hot);position:relative;display:grid;justify-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+:root .timbrini button:nth-child(2){--k:var(--postit)} :root .timbrini button:nth-child(3){--k:var(--acid)} :root .timbrini button:nth-child(4){--k:var(--cat-incontri);cursor:default}
+:root .timbrini__o{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--k);box-shadow:2px 3px 0 0 rgba(10,10,10,.28);transform:rotate(-5deg)}
+:root .timbrini button:nth-child(even) .timbrini__o{transform:rotate(4deg)}
+:root .timbrini__o svg{display:block;width:26px;height:26px}
+:root .timbrini b{position:absolute;left:calc(50% + 10px);top:-6px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--field);font:400 15px/22px var(--font-block);text-align:center}
+:root .timbrini small{font:400 14.5px/1 var(--font-block);letter-spacing:.02em}
+:root .timbrini button.is-0 .timbrini__o{background:none;border-style:dashed;box-shadow:none}
+:root .timbrini button.is-0 svg{opacity:.4} :root .timbrini button.is-0 small{opacity:.6}
+:root .timbrini button:not(:nth-child(4)):active .timbrini__o{translate:1px 2px;filter:brightness(.94)}
+:root .timbrini button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}

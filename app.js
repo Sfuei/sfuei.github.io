@@ -1349,7 +1349,7 @@ function drawPanel() {
     p.innerHTML = `<h2 class="sf-title">Profilo</h2><p class="sf-small lead">Il nome con cui firmi pin e messaggi, e il posto da cui parti.</p>
       <form class="nick" id="nickF"><label class="sf-field"><span>Soprannome</span><input class="sf-input" id="nick" maxlength="20" placeholder="Es. marta.ud" value="${esc(nick)}"></label><button class="sf-btn sf-btn--primary">Salva</button></form>
       ${accBlock()}
-      <div class="conti" id="conti">${[['fav', 'heart', F.n, 'preferiti'], ['pin', 'pinned', pins.length, 'pin'], ['go', 'walk', going.length, 'ci vado'], ['msg', 'message-circle', wrote, 'messaggi']].map(([k, ic, n, t]) => `<button type="button" data-k="${k}"${k === 'msg' ? ' tabindex="-1"' : ''}><i class="ti ti-${ic}" aria-hidden="true"></i><b>${n}</b><span>${t}</span></button>`).join('')}</div>
+      <div class="timbrini" id="conti">${[['fav', 'cuorepieno', F.n, 'preferiti'], ['pin', 'puntina', pins.length, 'pin'], ['go', 'passi', going.length, 'ci vado'], ['msg', 'fumetti', wrote, 'messaggi']].map(([k, ic, n, t]) => `<button type="button" data-k="${k}" class="${n ? '' : 'is-0'}" aria-label="${t}: ${n || 'ancora niente'}"${k === 'msg' ? ' tabindex="-1"' : ''}><span class="timbrini__o" aria-hidden="true">${ART[ic] || ''}</span>${n ? `<b aria-hidden="true">${n}</b>` : ''}<small aria-hidden="true">${t}</small></button>`).join('')}</div>
       ${posBlock()}
       <div class="gira"><p><b>Fai girare sfuei</b><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o" id="giraO">${giraOpz()}</div></div>
       ${instBlock()}
