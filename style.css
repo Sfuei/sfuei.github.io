@@ -2172,5 +2172,12 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root .phlock-w .gbox{width:auto;margin:0 12px 12px 70px}
 @media (prefers-reduced-motion:reduce){:root .gbox.is-qui{animation:none}}
 
+/* v46.8 · OCCHI DEL LOGO IN ALTO: un battito ogni tanto, due ravvicinati una volta su tre, e un'occhiata verso la mappa */
+:root:root .top .brand .fg-occhi{animation:fg-batte2 17.4s 2.6s ease-in-out infinite}
+:root:root .top .brand .fg-occhi ellipse{animation:fg-sbircia 17.4s 2.6s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes fg-batte2{0%,1.6%,31%,32.6%,64%,65.5%,67%,100%{transform:none}.8%,31.8%,64.75%,66.25%{transform:scaleY(.08)}}
+@keyframes fg-sbircia{0%,44%,56%,100%{transform:none}47%,53%{transform:translate(1.1px,-.35px)}}
+@media (prefers-reduced-motion:reduce){:root:root .top .brand .fg-occhi,:root:root .top .brand .fg-occhi ellipse{animation:none}}
+
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}
