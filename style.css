@@ -2123,3 +2123,6 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root .timbrini button.is-0 svg{opacity:.4} :root .timbrini button.is-0 small{opacity:.6}
 :root .timbrini button:not(:nth-child(4)):active .timbrini__o{translate:1px 2px;filter:brightness(.94)}
 :root .timbrini button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+
+/* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
+:root:root .leaf p{text-wrap:balance}
