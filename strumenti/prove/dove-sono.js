@@ -21,10 +21,16 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   const mem = await p.evaluate(() => Object.entries(localStorage).filter(([k, v]) => /46\.40|13\.01/.test(v) || /gps/i.test(k)).map(([k, v]) => k + '=' + v.slice(0, 30)));
   ok(mem.every(x => /^sfuei\.gps=(true|false)$/.test(x)), 'in memoria resta solo sfuei.gps sì o no, mai le coordinate (' + (mem.join(', ') || 'niente') + ')');
   ok(p.fuori.length === 0, 'la posizione non parte verso nessun server ' + p.fuori.join(' | ')); ok(p.errs.length === 0, 'nessun errore di pagina ' + p.errs.join(' | ')); await p.close();
-  // 3 · senza permesso: l'app lo spiega
-  p = await apri({ permissions: [] }); await p.context().clearPermissions();
-  await p.addInitScript(() => {}); await p.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, ko) => setTimeout(() => ko({ code: 1, message: 'negato', PERMISSION_DENIED: 1 }), 50); navigator.geolocation.watchPosition = (ok, ko) => { setTimeout(() => ko({ code: 1, message: 'negato', PERMISSION_DENIED: 1 }), 50); return 1; }; });
-  await p.click('#quiB'); await p.waitForTimeout(2500); const t = (await p.locator('#toast').innerText().catch(() => '')).trim(), scheda = await p.locator('.quis').count();
-  ok(scheda >= 1 || /posizione/i.test(t), 'posizione negata: l\'app lo dice (' + (scheda ? 'scheda «' + (await p.locator('.quis').first().innerText()).replace(/\s+/g, ' ').slice(0, 70) + '…»' : 'avviso «' + t + '»') + ')');
-  ok(await p.locator('.me.is-qui').count() === 0 && p.errs.length === 0, 'nessun puntino e nessun errore di pagina ' + p.errs.join(' | ')); await p.close();
+  // 3 e 4 · la posizione non arriva: l'app spiega perché, con i passi da fare e «Riprova» (v45.1; prima diceva solo «non riesco a trovarti»)
+  const finto = async (cod, nome, attesi, dato) => { const p = await apri(dato ? { permissions: ['geolocation'], geolocation: { latitude: 46.4063, longitude: 13.0147 } } : { permissions: [] });   // senza permesso il browser di prova ha già un no salvato
+    await p.evaluate(cod => { window.__w = 0; const ko = f => setTimeout(() => f({ code: cod, message: 'finto', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }), 60);
+      navigator.geolocation.getCurrentPosition = (a, f) => { window.__w++; if (f) ko(f); }; navigator.geolocation.watchPosition = (a, f) => { window.__w++; if (f) ko(f); return window.__w; }; navigator.geolocation.clearWatch = () => {}; }, cod);
+    await p.click('#quiB'); await p.waitForTimeout(1200); if (await p.isVisible('#quiSi').catch(() => false) && !(await p.locator('.quis.is-no').count())) { await p.click('#quiSi'); }
+    await p.waitForTimeout(dato ? 9000 : 4000); const no = p.locator('.quis.is-no'), c = await no.count(), perche = c ? await no.first().getAttribute('data-perche') : '', passi = c ? await no.first().locator('.quis__l li').count() : 0, chiamate = await p.evaluate(() => window.__w);
+    ok(c >= 1 && attesi.includes(perche), nome + ': scheda che spiega (' + (perche || 'nessuna scheda') + ', ' + passi + ' passi, ' + chiamate + ' richieste al browser)');
+    ok(c >= 1 && passi >= 1 && await p.isVisible('#quiSi'), nome + ': ci sono i passi da fare e «Riprova»');
+    if (c) console.log('     ' + (await no.first().innerText()).replace(/\s+/g, ' ').slice(0, 230) + '…'); await p.screenshot({ path: '/tmp/t/qui-no-' + cod + (process.env.PC ? '-pc' : '') + '.png' });
+    ok(await p.locator('.me.is-qui').count() === 0 && p.errs.length === 0, nome + ': nessun puntino e nessun errore di pagina ' + p.errs.join(' | ')); await p.close(); return chiamate; };
+  await finto(1, 'posizione negata', ['negato', 'sistema']);
+  const n2 = await finto(2, 'permesso dato ma niente posizione', ['introvabile'], true); ok(n2 >= 2, 'prima di arrendersi riprova da sola senza alta precisione (' + n2 + ' richieste)');
   await b.close(); })();

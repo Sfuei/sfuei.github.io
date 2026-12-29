@@ -1029,16 +1029,28 @@ function quiFerma() { if (quiW != null) { try { navigator.geolocation.clearWatch
 function quiSpegni(zitto) { quiFerma(); const era = !!qui; qui = null; quiStato = 'spento'; quiVuole = false; store.set('gps', false); meDraw(); quiBtn();
   if (zitto) return; close(); if (era) toast('Puntino spento.' + (home ? ' I chilometri partono da ' + home.n + '.' : '')); }
 function quiRidisegna() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('panel').contains(a)) return void setTimeout(quiRidisegna, 1500); render(); }
-/* come: 'mano' = lo ha chiesto la persona adesso · 'zitto' = il permesso c'era già, si riaccende senza dire niente */
-function quiVia(come) {
+/* come: 'mano' = lo ha chiesto la persona adesso · 'zitto' = il permesso c'era già, si riaccende senza dire niente
+   giro 1: lettura precisa, 10 secondi · giro 2, se la prima non arriva: lettura larga (quella che un computer sa dare con
+   le reti Wi-Fi), 15 secondi · giro 3: arrivata la lettura larga, in silenzio si riprova quella precisa.
+   (Roberto, 29/12: «il gps non mi trova sul mac», «non mi mostra avviso»: prima si diceva solo «non riesco a trovarti») */
+function quiVia(come, giro = 1) {
   if (!('geolocation' in navigator)) { if (come === 'mano') openQuiNo('assente'); return; }
   quiFerma(); if (!qui) quiStato = 'cerca'; quiBtn();
+  const mio = quiVia.n = (quiVia.n || 0) + 1; if (giro === 1) quiVia.da = Date.now();
   let primo = true;
-  quiW = navigator.geolocation.watchPosition(p => { const c = primo ? come : 'zitto'; primo = false; quiPreso(p, c); },
-    e => { if (e.code === 1) { const era = !!qui; quiFerma(); qui = null; quiStato = 'spento'; meDraw(); quiBtn(); if (era) quiRidisegna(); if (come === 'mano' && primo) openQuiNo('negato'); return; }
+  quiW = navigator.geolocation.watchPosition(p => { const c = primo ? come : 'zitto', uno = primo; primo = false; quiPreso(p, c);
+      if (uno && giro === 2) setTimeout(() => { if (mio === quiVia.n && qui && quiStato === 'acceso' && !document.hidden) quiVia('zitto', 3); }, 1200); },
+    e => { if (e.code === 1) { const era = !!qui; quiFerma(); qui = null; quiStato = 'spento'; meDraw(); quiBtn(); if (era) quiRidisegna();
+        if (come === 'mano' && primo) geoPerm().then(s => openQuiNo(s === 'denied' ? 'negato' : 'sistema', { stato: s, cod: 1, msg: e.message })); return; }
       if (qui || !primo) return;   /* una lettura c'è già: si tiene l'ultima */
-      quiFerma(); quiStato = 'spento'; quiBtn(); if (come === 'mano') toast('Non riesco a trovarti adesso. Riprova tra poco, meglio all’aperto.', 4200); },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+      if (giro === 1) return quiVia(come, 2);
+      quiFerma(); quiStato = 'spento'; quiBtn(); if (come === 'mano') geoPerm().then(s => openQuiNo('introvabile', { stato: s, cod: e.code, msg: e.message })); },
+    giro === 2 ? { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 } : { enableHighAccuracy: true, timeout: giro === 1 ? 10000 : 20000, maximumAge: 30000 });
+  /* la domanda del browser a volte non si vede (su Chrome può restare in piccolo nella barra dell'indirizzo): prima un avviso, poi la scheda che spiega */
+  if (come !== 'mano' || giro !== 1) return;
+  const attesa = () => mio === quiVia.n && quiStato === 'cerca' && !qui;
+  setTimeout(() => { if (attesa() && wide.matches) geoPerm().then(s => { if (s === 'prompt' && attesa()) toast('Se il browser ti ha chiesto il permesso, la domanda è in alto, vicino all’indirizzo.', 6000); }); }, 9000);
+  setTimeout(() => { if (attesa()) geoPerm().then(s => { if (s === 'prompt' && attesa() && !document.querySelector('.sf-sheet')) openQuiNo('muto', { stato: s }); }); }, 30000);
 }
 function quiPreso(p, come) {
   const ll = [p.coords.longitude, p.coords.latitude], acc = Math.round(p.coords.accuracy || 0), prima = qui;
@@ -1047,6 +1059,7 @@ function quiPreso(p, come) {
   qui = { ll, acc }; quiStato = 'acceso'; if (!quiVuole) { quiVuole = true; store.set('gps', true); }
   if (vuoleVicini) { vuoleVicini = false; near = true; store.set('near', true); }
   meDraw(); quiBtn();
+  if (!prima && document.querySelector('.sf-sheet .quis.is-no')) close();
   if (prima) return riordina();   /* ci si sposta: si muove il puntino, l'elenco si aggiorna al prossimo ridisegno */
   if (come !== 'mano') return quiRidisegna();
   const dopo = quiDopo; quiDopo = 'mappa';
@@ -1059,11 +1072,12 @@ function quiPreso(p, come) {
 }
 function quiTocca(dopo = 'mappa') {
   if (qui) return openQui();
-  if (quiStato === 'cerca') return toast('Ti sto cercando…');
+  if (quiStato === 'cerca') { if (Date.now() - (quiVia.da || 0) < 8000) return toast('Ti sto cercando…');
+    return void geoPerm().then(s => s === 'prompt' ? openQuiNo('muto', { stato: s }) : toast('Ti sto ancora cercando…')); }
   quiDopo = dopo;
   if (!('geolocation' in navigator)) return openQuiNo('assente');
   /* chi il puntino lo aveva già acceso la spiegazione l'ha letta: un tocco e chiede il browser (su iPhone il permesso vale spesso una visita sola) */
-  geoPerm().then(s => s === 'granted' || (s !== 'denied' && quiVuole) ? quiVia('mano') : s === 'denied' ? openQuiNo('negato') : openQuiChiedi());
+  geoPerm().then(s => s === 'granted' || (s !== 'denied' && quiVuole) ? quiVia('mano') : s === 'denied' ? openQuiNo('negato', { stato: s }) : openQuiChiedi());
 }
 const quiLucchetto = () => `<p class="quis__p"><i class="ti ti-lock" aria-hidden="true"></i><span><b>Resta sul tuo ${wide.matches ? 'dispositivo' : 'telefono'}.</b> sfuei non salva la tua posizione e non la manda a nessuno.</span></p>`;
 /* prima di far comparire la domanda del browser si dice a cosa serve e che fine fa la posizione */
@@ -1078,17 +1092,58 @@ function openQuiChiedi() {
     <button type="button" class="lnk" id="quiPriv">Come trattiamo i tuoi dati</button></div>`);
   $('x').onclick = close; $('quiSi').onclick = () => { close(); quiVia('mano'); }; $('quiCom').onclick = () => openHome(quiDopo); $('quiPriv').onclick = openPrivacy;
 }
-function openQuiNo(perche) {
+/* che dispositivo e che browser: serve solo a usare le parole giuste (dove si riaccende la posizione), non esce da qui */
+function quiDisp() {
+  const u = navigator.userAgent || '', tocco = (navigator.maxTouchPoints || 0) > 1;
+  const os = /Android/.test(u) ? 'android' : /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && tocco) ? 'ios' : /Macintosh|Mac OS X/.test(u) ? 'mac' : /Windows/.test(u) ? 'win' : 'altro';
+  const br = /Edg(e|A|iOS)?\//.test(u) ? 'Edge' : /Firefox\/|FxiOS/.test(u) ? 'Firefox' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /OPR\//.test(u) ? 'Opera' : /Chrome\/|CriOS/.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+  return { os, br, nome: { android: 'Android', ios: 'iPhone', mac: 'Mac', win: 'Windows', altro: '' }[os] };
+}
+/* perche: 'assente' il browser non ha la posizione · 'negato' il sito ha un no salvato nel browser · 'sistema' il browser dice no senza
+   un no salvato (la tiene spenta il dispositivo, oppure la domanda è stata rifiutata o chiusa) · 'introvabile' il permesso c'è ma la
+   posizione non arriva · 'muto' la domanda del browser è rimasta senza risposta. d: stato del permesso, codice e parole dell'errore */
+function openQuiNo(perche, d = {}) {
   let top = false; try { top = window.top === window.self; } catch (err) {}
   closeMark(); selected = null; line(null);
-  const [t, d] = perche === 'assente' ? ['Qui la posizione non si legge', 'Questo browser non la mette a disposizione. Puoi scegliere tu un comune: i chilometri partono da lì.']
-    : !top ? ['Qui la posizione è spenta', 'Stai guardando sfuei dentro un’anteprima, e lì il browser non dà la posizione. Sul sito vero funziona. Intanto puoi scegliere tu un comune.']
-    : ['La posizione è bloccata', 'Il browser non me la dà: hai detto di no, oppure è spenta per questo sito. Si riaccende dal lucchetto accanto all’indirizzo, alla voce «Posizione». Su iPhone: Impostazioni, Privacy, Localizzazione.'];
+  const { os, br, nome } = quiDisp(), pc = os === 'mac' || os === 'win' || (os === 'altro' && wide.matches);
+  const cosa = os === 'mac' ? 'il Mac' : os === 'ios' ? 'l’iPhone' : pc ? 'il computer' : 'il telefono', Cosa = cosa[0].toUpperCase() + cosa.slice(1);
+  const delBr = br && br !== 'Chrome' ? 'di ' + br : br ? 'di Chrome (o del browser che stai usando)' : 'del browser che stai usando';
+  /* dove si riaccende la posizione del dispositivo, con le parole che si leggono a schermo: in una frase (dove) e a passi (passi) */
+  const dove = os === 'mac' ? `apri Impostazioni di Sistema, «Privacy e sicurezza», «Servizi di localizzazione»: accendili, con la spunta ${delBr}, poi chiudi e riapri il browser`
+    : os === 'win' ? 'apri Impostazioni, «Privacy e sicurezza», «Posizione»: accendi i servizi di posizione e il permesso per le app desktop'
+    : os === 'ios' ? 'apri Impostazioni, «Privacy e sicurezza», «Localizzazione»: accendila, e alla voce «Siti web di Safari» scegli «Mentre usi l’app»'
+    : os === 'android' ? `accendi «Posizione» dalla tendina in alto e controlla che il browser abbia il permesso (Impostazioni, App, ${br || 'il tuo browser'}, Autorizzazioni)`
+    : 'controlla nelle impostazioni del dispositivo che la posizione sia accesa e permessa al browser';
+  const passi = os === 'mac' ? ['<b>Apri Impostazioni di Sistema</b>, «Privacy e sicurezza», «Servizi di localizzazione».', `<b>Accendili</b>, e accendi anche la spunta ${delBr}.`, '<b>Chiudi e riapri il browser</b>, poi riprova.']
+    : os === 'win' ? ['<b>Apri Impostazioni</b>, «Privacy e sicurezza», «Posizione».', '<b>Accendi</b> i servizi di posizione e il permesso per le app desktop.', '<b>Riprova.</b>']
+    : os === 'ios' ? ['<b>Apri Impostazioni</b>, «Privacy e sicurezza», «Localizzazione», e accendila.', '<b>Alla voce «Siti web di Safari»</b> scegli «Mentre usi l’app».', '<b>Torna qui e riprova.</b>']
+    : os === 'android' ? ['<b>Accendi «Posizione»</b> dalla tendina in alto.', `<b>Controlla il permesso del browser</b>: Impostazioni, App, ${br || 'il tuo browser'}, Autorizzazioni.`, '<b>Torna qui e riprova.</b>']
+    : ['Controlla nelle impostazioni del dispositivo che la posizione sia accesa e permessa al browser.'];
+  const wifi = `<b>Wi-Fi spento.</b> ${os === 'mac' ? 'Il Mac si orienta' : 'I computer si orientano'} con le reti Wi-Fi attorno: tienilo acceso anche se navighi col cavo.`;
+  const sicuro = d.stato === 'granted' || /system/i.test(d.msg || ''), chiuso = !top && perche !== 'assente' && perche !== 'introvabile';
+  /* titolo, due righe che dicono cosa succede, i passi da fare, il simbolo */
+  const [t, x, l, ic] = perche === 'assente' ? ['Qui la posizione non si legge', 'Questo browser non la mette a disposizione. Puoi scegliere tu un comune: i chilometri partono da lì.', [], 'lock']
+    : chiuso ? ['Qui la posizione è spenta', 'Stai guardando sfuei dentro un’anteprima, e lì il browser non dà la posizione. Sul sito vero funziona. Intanto puoi scegliere tu un comune.', [], 'lock']
+    : perche === 'negato' ? ['La posizione è bloccata', 'Per questo sito il browser ha un no salvato, quindi non te lo chiede più.',
+        os === 'ios' ? ['<b>Apri Impostazioni</b>, «Privacy e sicurezza», «Localizzazione», «Siti web di Safari», e scegli «Mentre usi l’app».', '<b>Se è già così</b>, guarda in Impostazioni, Safari, «Posizione»: mettila su «Chiedi».', '<b>Torna qui e riprova.</b>']
+          : pc ? ['<b>Clicca il simbolo a sinistra dell’indirizzo</b>, in alto.', '<b>Cerca «Posizione»</b> e rimettila su «Consenti».', '<b>Riprova.</b>']
+          : ['<b>Tocca il simbolo a sinistra dell’indirizzo</b>, poi «Autorizzazioni».', '<b>Riaccendi «Posizione».</b>', '<b>Riprova.</b>'], 'lock']
+    : perche === 'sistema' ? (sicuro ? [`${Cosa} tiene spenta la posizione`, `Il permesso per sfuei c’è, ma ${cosa} non passa la posizione al browser. Si riaccende così:`, passi, 'lock']
+        : ['Il browser non mi dà la posizione', `Se alla domanda del browser hai detto di no, o l’hai chiusa, basta riprovare e dire di sì. Se invece non ti ha chiesto niente, è ${cosa} che la tiene spenta:`, passi, 'lock'])
+    : perche === 'muto' ? ['Aspetto il tuo permesso', `${pc ? 'Il browser' : Cosa} dovrebbe averti chiesto se può dirmi dove sei.`,
+        pc ? ['<b>Guarda in alto</b>, sotto l’indirizzo: la domanda di solito compare lì.', '<b>Guarda dentro la barra dell’indirizzo</b>: a volte resta lì in piccolo, come un’iconcina della posizione da cliccare.']
+            .concat(os === 'altro' ? [] : [`<b>Se non c’è proprio niente</b>, è ${cosa} che la tiene spenta: ${dove}.`])
+          : ['<b>Se la domanda non si vede</b>, riprova.', `<b>Se non compare mai</b>, ${dove}.`], 'current-location']
+    : ['Non riesco a trovarti', pc ? `Il permesso c’è, ma ${cosa} non riesce a capire dov’è. Di solito è una di queste due cose:` : `Il permesso c’è, ma ${cosa} adesso non trova la posizione.`,
+        pc ? [`<b>Posizione ${os === 'mac' ? 'del Mac' : 'del computer'} spenta</b>, del tutto o solo per il browser. Per riaccenderla ${dove}.`, wifi]
+          : [`<b>Controlla che la posizione sia accesa</b>: ${os === 'ios' ? 'Impostazioni, «Privacy e sicurezza», «Localizzazione»' : 'tendina in alto, «Posizione»'}.`, '<b>Al chiuso può volerci un po’</b>: riprova vicino a una finestra o all’aperto.'], 'current-location'];
+  const riga = perche === 'assente' || chiuso ? '' : `<p class="quis__t">Se chiedi aiuto, riporta questa riga: ${nome || 'dispositivo'} · ${br || 'browser'} · permesso «${esc(d.stato || (perche === 'negato' ? 'denied' : '?'))}» · ${d.cod ? 'risposta ' + (+d.cod || 0) : 'nessuna risposta'}${d.msg ? ' · ' + esc(String(d.msg).slice(0, 90)) : ''}</p>`;
   sheet(`<button class="sf-iconbtn sheet-x" id="x" aria-label="Chiudi"><i class="ti ti-x" aria-hidden="true"></i></button>
-    <div class="quis is-no"><span class="quis__ic" aria-hidden="true"><i class="ti ti-lock"></i></span><h2 class="sf-title">${t}</h2>
-    <p class="sf-body">${d}</p>
-    ${perche === 'negato' && top ? '<button class="sf-btn sf-btn--primary" id="quiSi"><i class="ti ti-current-location" aria-hidden="true"></i>Riprova</button>' : ''}
-    <button class="sf-btn" id="quiCom">Scelgo io un comune</button></div>`);
+    <div class="quis is-no" data-perche="${chiuso ? 'chiuso' : perche}"><span class="quis__ic" aria-hidden="true"><i class="ti ti-${ic}"></i></span><h2 class="sf-title">${t}</h2>
+    <p class="sf-body">${x}</p>
+    ${l.length ? `<ol class="quis__l${l.length < 2 ? ' is-1' : ''}">${l.map(p => `<li>${p}</li>`).join('')}</ol>` : ''}
+    ${perche !== 'assente' && !chiuso ? '<button class="sf-btn sf-btn--primary" id="quiSi"><i class="ti ti-current-location" aria-hidden="true"></i>Riprova</button>' : ''}
+    <button class="sf-btn" id="quiCom">Scelgo io un comune</button>${riga}</div>`);
   $('x').onclick = close; if ($('quiSi')) $('quiSi').onclick = () => { close(); quiVia('mano'); }; $('quiCom').onclick = () => openHome(quiDopo);
 }
 /* toccato il puntino: le cose interessanti lì attorno, dal più vicino. Eventi del giorno scelto, posti da vedere, note */
