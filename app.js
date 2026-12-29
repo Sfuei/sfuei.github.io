@@ -704,7 +704,9 @@ function ordina() {
   eventi.forEach(m => { const h = m.getElement().querySelector('.pin-h'), r = rc(h); if (!r) return;
     if (fermi.some(o => o.o !== m && !o.nota && ovl(r, o, 1) > 0)) m.getElement().classList.add('no-h'); else fermi.push({ ...r, o: m, h: 1 }); });
   /* i comandi appoggiati sopra la mappa: un nome non ci deve finire sotto */
-  document.querySelectorAll('#count, #leg, #spinta, #scarica, #quiB, #dock .scrib, #add, #add .attacca__pin, #rail, #addMenu:not([hidden]), .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-left, #side .top, #days, #cats, #side .tabs').forEach(x => { const r = rc(x); if (r && ovl(r, { l: M.left, t: M.top, r: M.right, b: M.bottom }) > 0) molli.push(r); });
+  document.querySelectorAll('#count, #leg, #spinta, #scarica, #quiB, #dock .scrib, #add, #rail, #addMenu:not([hidden]), .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-left, #side .top, #days, #cats, #side .tabs').forEach(x => { const r = rc(x); if (r && ovl(r, { l: M.left, t: M.top, r: M.right, b: M.bottom }) > 0) molli.push(r); });
+  /* v46.1 · il tondo «+» del pulsante attacca si muove (salta all'ingresso, si alza al passaggio del mouse): si conta dov'è da fermo */
+  { const a = rc($('add')); if (a && ovl(a, { l: M.left, t: M.top, r: M.right, b: M.bottom }) > 0) { const cx = (a.l + a.r) / 2; molli.push({ l: cx - 17, r: cx + 17, t: a.t - 17, b: a.t + 17 }); } }
   /* v45 · e nemmeno un hashtag: se finisce sotto un comando si toglie */
   for (let i = fermi.length - 1; i >= 0; i--) { const o = fermi[i]; if (o.h && molli.some(k => ovl(o, k, 1) > 0)) { o.o.getElement().classList.add('no-h'); fermi.splice(i, 1); } }
   const tR = timbri.map(m => ({ m, r: rc(m.getElement().querySelector('.poi-art, .favp') || m.getElement()) })).filter(x => x.r);
@@ -734,7 +736,13 @@ function ordina() {
           s += fuori * 100; taglio += fuori; });
         return [s, duro, taglio, sotto]; };
       let best = [0, 0, ...costo(0, 0)];
-      GIRI.forEach(([ux, uy]) => { for (let k = 1; k <= 5; k++) { const dx = ux * k * 14, dy = uy * k * 11; if (Math.hypot(dx, dy) > 72) continue; const [s, duro, taglio, sotto] = costo(dx, dy); if (s < best[2]) best = [dx, dy, s, duro, taglio, sotto]; } });
+      /* v46.1 · tutti i posti lì attorno, non solo le otto direzioni; il nome resta attaccato alla città: tra il punto e la scritta al massimo 40 px */
+      const tenta = (dx, dy) => { const q = pezzi(dx, dy)[0]; if (Math.hypot(Math.max(q.l - X, 0, X - q.r), Math.max(q.t - Y, 0, Y - q.b)) > 40) return;
+        const [s, duro, taglio, sotto] = costo(dx, dy); if (s < best[2]) best = [dx, dy, s, duro, taglio, sotto]; };
+      for (let ix = -8; ix <= 8; ix++) for (let iy = -6; iy <= 6; iy++) if (ix || iy) tenta(ix * 14, iy * 11);
+      if (c.dx || c.dy) tenta(c.dx, c.dy);   /* il posto di prima: se va ancora bene il nome non si muove */
+      /* poi di fino attorno al posto trovato: toglie gli ultimi sfioramenti e riavvicina il nome alla città */
+      { const gx = best[0], gy = best[1]; for (let fx = -9; fx <= 9; fx += 3) for (let fy = -9; fy <= 9; fy += 3) if (fx || fy) tenta(gx + fx, gy + fy); }
       return { best, bx, by, pezzi, ok: best[3] <= (conD ? 8 : 40) && best[4] <= 30 && best[5] <= (conD ? 30 : 120) }; };   /* v46 · col disegno solo se sta pulito; il solo nome può sfiorare un comando, non finirci sotto */
     let P = prova(casette); if (!P.ok && casette) P = prova(false);
     /* un nome coperto o mozzato dal bordo dello schermo non si mostra: meglio niente che mezzo nome */
