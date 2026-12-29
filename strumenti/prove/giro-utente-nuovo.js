@@ -32,6 +32,12 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
     ok(await A.locator('.sf-pin__title', { hasText: T }).count() === 1, 'scheda aperta e pin con il suo titolo sulla mappa');
     await A.click('#x'); await A.waitForTimeout(900); await A.screenshot({ path: OUT + '3-chiusa.png' });
     ok(await miei(A) === 1, 'scheda chiusa: il pin resta da solo sulla mappa (' + await miei(A) + ')');
+    { // v46 · il foglietto delle persone è rosa, più grande di un evento, con l'etichetta del titolo; toccato apre la sua scheda
+      const m = await A.evaluate(() => { const q = document.querySelector('.mk .sf-pin.is-user'), u = q?.getBoundingClientRect(), e = [...document.querySelectorAll('.mk .sf-pin:not(.is-user)')].map(x => x.getBoundingClientRect().width).filter(w => w > 0).sort((a, b) => a - b);
+        return { mio: u ? Math.round(u.width) : 0, evento: e.length ? Math.round(e[Math.floor(e.length / 2)]) : 0, etichetta: (q?.closest('.mk')?.querySelector('.pin-h.pin-t')?.textContent || '').trim() }; });
+      ok(m.mio >= 44 && (!m.evento || m.mio > m.evento), 'il foglietto di una persona è più grande di un evento (' + m.mio + ' px contro ' + m.evento + ')' + (m.etichetta ? ', con l\'etichetta «' + m.etichetta + '»' : ', senza etichetta: copriva altro'));
+      await A.locator('.mk .sf-pin.is-user').first().click({ force: true }); await A.waitForTimeout(900); ok(await A.locator('.sf-pin__title', { hasText: T }).count() === 1 && await A.isVisible('#x'), 'toccato, apre la sua scheda'); await A.screenshot({ path: OUT + '3b-toccato.png' });
+      await A.click('#x'); await A.waitForTimeout(700); }
     await A.waitForTimeout(23000); ok(await miei(A) === 1, 'dopo 23 secondi (aggiornamento dal server): ancora lì');
     await A.reload({ waitUntil: 'load' }); await A.waitForTimeout(8000); if (await A.isVisible('#introGo')) await A.click('#introGo').catch(() => {}); await A.waitForTimeout(3500);
     await A.screenshot({ path: OUT + '4-ricaricata.png' }); ok(await miei(A) === 1, 'pagina ricaricata: ancora lì');

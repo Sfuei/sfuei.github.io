@@ -2101,3 +2101,11 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root .quis__t{margin:2px 0 0;font:500 12px/1.4 var(--font-body);color:var(--ink);opacity:.7;overflow-wrap:anywhere}
 /* v45.1 · quando la riga del conto va a capo sotto l'etichetta del giorno («più avanti»), più aria tra le due (Roberto, 29/12) */
 :root:root:root .panel .phead,:root:root:root #app #side .phead{row-gap:13px}
+/* v46 · i quattro capoluoghi hanno il loro disegno (castello di Udine, faro e Miramare a Trieste, Palazzo Comunale a Pordenone, castello di Gorizia):
+   un pelo più grande delle casette di prima, con una sagoma di carta sotto il tratto. Se non c'è posto resta il solo nome, come prima */
+.capo-d.is-c{width:calc(var(--capo,24px)*2.2);margin:0 0 2px;overflow:visible}
+.capo-f{fill:var(--paper,#FFFDF8)}
+/* v46 · il foglietto rosa di una persona è una misura più grande di un evento (app.js, pinHtml) e ha il titolo sempre in vista su
+   un'etichetta rosa. Roberto, 29/12: «voglio sempre i foglietti rosa, al massimo quelli più grandi». L'etichetta è una .pin-h:
+   se finisce sopra un altro evento o sotto un comando si toglie da sola, come gli hashtag */
+:root .pin-h.pin-t{top:calc(100% + 9px);transform:translateX(-50%) rotate(-2deg);max-width:170px;overflow:hidden;text-overflow:ellipsis;padding:2px 8px 4px;background:var(--hot);border:1.5px solid var(--ink);box-shadow:2px 2px 0 0 var(--ink);font-family:var(--font-block);font-weight:400;font-size:14.5px;line-height:1.1;letter-spacing:.01em;color:var(--ink);text-shadow:none}
