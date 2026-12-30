@@ -2216,5 +2216,12 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root:root:root .sf-sheet .tuo .sf-btn.is-sicuro{background:var(--red-ink);color:#fff!important}
 @media (max-width:899px) and (max-height:640px){:root .tuo{margin-top:8px;padding-top:6px;padding-bottom:6px}:root .tuo__piu{display:none}}
 
+/* ===== v46.13 · «CONTINUA CON GOOGLE», pulsante nostro (nero, solo testo) ===== */
+:root:root:root .acc .sf-btn.gnero{width:100%;max-width:400px;height:46px;justify-content:center;gap:10px;background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 0 var(--hot);font-size:17px}
+:root:root:root .acc .sf-btn.gnero i{font-size:20px;color:#fff}
+:root:root:root .acc .sf-btn.gnero:hover{background:#262626}
+:root:root:root .acc .sf-btn.gnero:active{transform:translate(2px,2px);box-shadow:1px 1px 0 0 var(--hot)}
+:root:root:root .acc .sf-btn.gnero:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}
