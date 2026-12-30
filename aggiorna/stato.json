@@ -1,9 +1,9 @@
 {
- "quando": "2026-12-30T12:43:32.280Z",
+ "quando": "2026-12-30T23:25:45.833Z",
  "fonti": {
   "pasolini": {
-   "letti": 19,
-   "entrati": 9,
+   "letti": 17,
+   "entrati": 8,
    "gia_a_mano": 5
   },
   "monfalcone": {
@@ -12,18 +12,18 @@
    "gia_a_mano": 4
   },
   "triestecultura": {
-   "letti": 10,
+   "letti": 15,
    "entrati": 3,
    "gia_a_mano": 4
   },
   "ortoteatro": {
-   "letti": 57,
+   "letti": 52,
    "entrati": 14,
-   "gia_a_mano": 15
+   "gia_a_mano": 13
   },
   "ert": {
    "letti": 126,
-   "entrati": 28,
+   "entrati": 31,
    "gia_a_mano": 24
   },
   "sagrefvg": {
@@ -33,35 +33,36 @@
   },
   "tfvg": {
    "letti": 649,
-   "entrati": 405,
-   "gia_a_mano": 32,
+   "entrati": 378,
+   "gia_a_mano": 30,
    "raccolta_del": "2026-12-29",
    "scartati": {
     "dura più di 45 giorni": 125,
     "luogo non preciso": 38,
     "più comuni": 4
    },
-   "gia_in_altra_fonte": 10
+   "gia_in_altra_fonte": 8
   },
   "proloco": {
-   "letti": 25,
+   "letti": 22,
    "entrati": 3,
    "gia_a_mano": 0,
    "schede_lette": 0,
    "scartati": {
     "senza punto sulla mappa": 7,
     "dura più di 45 giorni": 2,
-    "luogo non preciso": 6,
+    "luogo non preciso": 4,
     "data non letta": 1
    },
    "gia_in_altra_fonte": 4
   }
  },
  "fallimenti": {},
- "totale": 471,
- "da_controllare": 28,
+ "totale": 446,
+ "da_controllare": 34,
  "categorie_non_previste": [
   "ortoteatro: Piancavallo",
-  "triestecultura: Concerto"
+  "triestecultura: Concerto",
+  "triestecultura: Workshop"
  ]
 }
