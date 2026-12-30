@@ -14,7 +14,7 @@ const GSI = `window.__g = { init: 0, btn: [] }; window.google = { accounts: { id
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'], proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
   const errs = [];
-  const nuovo = async google => { const ctx = await b.newContext({ ...VP, locale: 'it-IT', timezoneId: 'Europe/Rome' }); const p = await ctx.newPage();
+  const nuovo = async google => { const ctx = await b.newContext({ ...VP, locale: 'it-IT', timezoneId: 'Europe/Rome' }); await ctx.addInitScript(() => { window.SF_GSI = true; });   /* dal 30/12 il pulsante a finestrella dorme: le prove lo svegliano */ const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(String(e).slice(0, 200))); p.gsi = []; p.giri = []; p.tok = [];
     await p.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] }));
     await p.route('https://accounts.google.com/**', r => { const u = r.request().url(); if (/\/gsi\/client/.test(u)) { p.gsi.push(u); return google ? r.fulfill({ contentType: 'text/javascript', body: GSI }) : r.abort('connectionrefused'); }

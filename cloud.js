@@ -24,7 +24,7 @@ window.SFCloud = (() => {
   const page = location.origin + location.pathname;
   const pend = ls.get(OKEY);   // { phase: 'link' | 'sign', at, hash, keep, other }
   const hp = new URLSearchParams(location.hash.slice(1)), qp = new URLSearchParams(location.search);
-  const isBack = hp.has('access_token') || hp.has('error_description') || hp.has('error_code') || qp.has('error_code') || (qp.has('error') && qp.has('error_description'));
+  const isBack = hp.has('access_token') || hp.has('error_description') || hp.has('error_code') || qp.has('error_code') || (qp.has('error') && (qp.has('error_description') || !!pend));
   const out = (how, more) => ({ how, other: !!pend?.other, keep: pend?.keep ?? null, ...more });
   const signUrl = () => cfg.url + '/auth/v1/authorize?provider=google&redirect_to=' + enc(page);
   let backP = Promise.resolve(null);
@@ -39,7 +39,7 @@ window.SFCloud = (() => {
         .catch(err => out('failed', { error: err.message }));
     } else {
       const code = hp.get('error_code') || qp.get('error_code') || '', err = hp.get('error') || qp.get('error') || '', desc = hp.get('error_description') || qp.get('error_description') || '';
-      if (code === 'identity_already_exists' && pend?.phase === 'link') {
+      if ((code === 'identity_already_exists' || code === 'email_exists') && pend?.phase === 'link') {
         /* quell'account Google ha già un suo profilo (un altro telefono, o si era usciti): si entra in quello */
         ls.set(OKEY, { ...pend, phase: 'sign', other: true, at: Date.now() });
         backP = Promise.resolve(out('wait', { other: true })); location.replace(signUrl());
@@ -140,8 +140,8 @@ window.SFCloud = (() => {
       const o = { at: Date.now(), hash: /^#(access_token|error)/.test(location.hash) ? '' : location.hash, keep: keepState ?? null, other: false };
       let url;
       if (ses) { const s = await session();
-        url = (await call('/auth/v1/user/identities/authorize?provider=google&redirect_to=' + enc(page) + '&skip_http_redirect=true', {}, s.access_token)).url;
-        ls.set(OKEY, { ...o, phase: 'link' });
+        try { url = (await call('/auth/v1/user/identities/authorize?provider=google&redirect_to=' + enc(page) + '&skip_http_redirect=true', {}, s.access_token)).url; } catch (err) { console.warn('accesso con Google: il collegamento al profilo di prima non parte (' + err.message + '), si entra col giro semplice'); }
+        if (url) ls.set(OKEY, { ...o, phase: 'link' }); else { url = signUrl(); ls.set(OKEY, { ...o, phase: 'sign', other: true }); }
       } else { url = signUrl(); ls.set(OKEY, { ...o, phase: 'sign' }); }
       location.assign(url); return new Promise(() => {}); },
     landed: backP,
@@ -156,6 +156,10 @@ window.SFCloud = (() => {
                   finestrella di Google senza scegliere non arriva niente. Mentre si parla col server el ha
                   data-google="attesa". Dopo 'linked' e 'entered' who() è già aggiornato. */
     async googleButton(el, o = {}) {
+      /* 30/12/2026: sul Chrome di Roberto il pulsante a finestrella non ha mai fatto entrare (causa non trovata). Dorme:
+         risponde false, così la pagina usa il suo pulsante e il giro classico (login). Si riaccende con gsi: true in
+         SF_CFG (config.js), oppure window.SF_GSI = true per le prove */
+      if (cfg.gsi !== true && window.SF_GSI !== true) return false;
       if (!el || named()) return false;
       try { await gsiLoad(); } catch (err) { console.warn('pulsante di Google:', err.message); return false; }
       if (named()) return false;

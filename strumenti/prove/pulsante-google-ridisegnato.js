@@ -10,7 +10,7 @@ const GSI = `window.__g = { init: 0, btn: [] }; window.google = { accounts: { id
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'], proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'it-IT', timezoneId: 'Europe/Rome', ...(QUI ? { permissions: ['geolocation'], geolocation: { latitude: 46.172, longitude: 13.243, accuracy: 30 } } : {}) });
-  const p = await ctx.newPage();
+  await ctx.addInitScript(() => { window.SF_GSI = true; });   /* dal 30/12 il pulsante a finestrella dorme: le prove lo svegliano */ const p = await ctx.newPage();
   await p.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] }));
   await p.route('https://accounts.google.com/**', r => /\/gsi\/client/.test(r.request().url()) ? r.fulfill({ contentType: 'text/javascript', body: GSI }) : r.fulfill({ contentType: 'text/html', body: '' }));
   await p.route('**/auth/v1/token?grant_type=id_token', async r => { const z = await p.evaluate(() => JSON.parse(localStorage.getItem('sfuei.session'))) || { access_token: 'finto.finto.finto', refresh_token: 'finto', expires_at: Math.floor(Date.now() / 1000) + 3600, uid: '00000000-0000-4000-8000-000000000001' };   /* ospite che non ha ancora una sessione: il server ne darebbe una nuova */
