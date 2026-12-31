@@ -2223,5 +2223,36 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root:root:root .acc .sf-btn.gnero:active{transform:translate(2px,2px);box-shadow:1px 1px 0 0 var(--hot)}
 :root:root:root .acc .sf-btn.gnero:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
+/* ===== v46.14 · TIPI DENTRO LE CATEGORIE ===== */
+:root .tipi{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding:10px 10px 11px;background:var(--field);border:2px dashed var(--ink);position:relative}
+:root .tipi[hidden]{display:none}
+:root .tipi::before{content:"";position:absolute;top:-9px;left:22px;width:14px;height:14px;background:var(--field);border-left:2px dashed var(--ink);border-top:2px dashed var(--ink);transform:rotate(45deg)}
+:root .tipi__l{flex:0 0 100%;font-family:var(--font-hand);font-weight:700;font-size:19px;line-height:20px;color:var(--ink);margin-bottom:1px}
+:root .tipi__l small{font:400 13px/1 var(--font-body);color:var(--grey-ink);margin-left:4px}
+:root:root .tipi button{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 11px 0 8px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);cursor:pointer;font-family:var(--font-block);font-weight:400;font-size:16px;letter-spacing:.01em;text-transform:lowercase}
+:root:root .tipi button svg{width:21px;height:21px;flex:none}
+:root:root .tipi button b{font-weight:400}
+:root:root .tipi button.is-on{background:var(--hot);box-shadow:3px 3px 0 0 var(--ink);transform:rotate(-1.5deg)}
+:root:root .tipi button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* ===== v46.14 · «SCEGLI TU»: GIORNO E ORA ===== */
+:root:root .sf-sheet .durs button i{font-size:17px;margin-right:5px;vertical-align:-3px}
+:root .quando{margin-top:10px;padding:10px 10px 8px;background:var(--field);border:2px dashed var(--ink)}
+:root .quando[hidden]{display:none}
+:root .quando__g{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+:root:root .quando__g button{flex:none;width:46px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);cursor:pointer;padding:0}
+:root .quando__g small{font:600 10.5px/1 var(--font-body);letter-spacing:.03em;text-transform:lowercase}
+:root .quando__g b{font-family:var(--font-block);font-weight:400;font-size:21px;line-height:1}
+:root:root .quando__g button.is-on,:root:root .quando__m button.is-on{background:var(--postit);box-shadow:3px 3px 0 0 var(--ink)}
+:root .quando__o{display:flex;align-items:center;gap:8px;margin-top:4px}
+:root .quando__l{flex:none;width:30px;font-family:var(--font-hand);font-weight:700;font-size:20px;color:var(--ink);margin-bottom:8px}
+:root .quando__o{flex-wrap:nowrap}
+:root .quando__hh{flex:1;min-width:0;padding-bottom:8px}
+:root:root .quando__hh button{width:42px;height:42px}
+:root .quando__o2{margin-top:2px;padding-left:38px}
+:root .quando__m{display:inline-flex;gap:6px}
+:root:root .quando__m button{height:40px;padding:0 8px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);cursor:pointer;font-family:var(--font-block);font-size:18px}
+:root .quando__d{margin:8px 0 0;font:600 14px/18px var(--font-body);color:var(--ink)}
+:root:root .quando button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}
