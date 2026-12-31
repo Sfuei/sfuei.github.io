@@ -7,7 +7,8 @@ Copia così come sono i file dell'app (li scrive il thread della grafica, data.j
 e genera index.html dal loro, aggiungendo ciò che serve solo al sito vero: titolo, anteprima per
 i link, icona per il telefono e gli script installa.js, config.js, cloud.js, live.js.
 La mappa (map/t, map/f) la spacchetta dai pacchetti del prototipo con tessere.py.
-Non tocca: installa.js, sw.js, offline.html, pwa/, config.js, cloud.js, live.js, site.webmanifest, supabase/, aggiorna/, eventi.json.
+Non tocca: installa.js, sw.js, offline.html, pwa/, config.js, cloud.js, live.js, supabase/, aggiorna/, eventi.json.
+Di site.webmanifest aggiorna solo l'impronta (?v=) delle icone.
 """
 import re, shutil, sys
 from pathlib import Path
@@ -163,6 +164,22 @@ def impronta(m):
         return m.group(0)
     return f'{m.group(1)}="{m.group(2)}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}"'
 html = re.sub(r'\b(src|href)="([^":?#]+\.(?:js|css))"', impronta, html)
+
+# Le icone dell'app (31/12/2026): anche loro con l'impronta, nel manifest e nel link per iPhone, così quando la grafica
+# cambia un'icona il browser la riprende e chi ha già installato l'app la vede aggiornarsi (dove il sistema lo permette).
+# Del manifest si toccano solo gli indirizzi delle icone.
+import json
+mf = DST / 'site.webmanifest'
+if mf.is_file():
+    man = json.loads(mf.read_text(encoding='utf-8'))
+    for ic in man.get('icons', []):
+        nudo = ic['src'].split('?')[0]
+        if (DST / nudo).is_file():
+            ic['src'] = f"{nudo}?v={hashlib.sha256((DST / nudo).read_bytes()).hexdigest()[:8]}"
+    nuovo = json.dumps(man, ensure_ascii=False, indent=2) + '\n'
+    if nuovo != mf.read_text(encoding='utf-8'):
+        mf.write_text(nuovo, encoding='utf-8')
+html = re.sub(r'\b(href)="(icon/apple-touch-icon\.png|site\.webmanifest)"', impronta, html)
 (DST / 'index.html').write_text(html, encoding='utf-8')
 
 app = (DST / 'app.js').read_text(encoding='utf-8')

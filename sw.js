@@ -1,7 +1,7 @@
 /* sfuei: service worker minimo. Fa una cosa sola: se si apre l'app senza rete mostra la pagina «Sei senza rete»
    invece dell'errore del browser. Non tiene in memoria né l'app né gli eventi: ogni file arriva sempre dalla rete,
    così una versione nuova si vede subito. */
-const NOME = 'sfuei-senza-rete-1';
+const NOME = 'sfuei-senza-rete-2';   /* 2: icona nuova del 31/12/2026 */
 const FILE = ['offline.html', 'icon/icon-192.png', 'font/londrina-solid.woff2'];
 self.addEventListener('install', ev => { ev.waitUntil(caches.open(NOME).then(c => c.addAll(FILE))); self.skipWaiting(); });
 self.addEventListener('activate', ev => ev.waitUntil((async () => {
