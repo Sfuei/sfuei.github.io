@@ -1,10 +1,10 @@
 {
- "quando": "2027-01-01T13:32:00.065Z",
+ "quando": "2027-01-01T19:43:59.556Z",
  "fonti": {
   "pasolini": {
    "letti": 17,
    "entrati": 8,
-   "gia_a_mano": 5
+   "gia_a_mano": 4
   },
   "monfalcone": {
    "letti": 0,
@@ -23,7 +23,7 @@
   "ortoteatro": {
    "letti": 51,
    "entrati": 15,
-   "gia_a_mano": 13
+   "gia_a_mano": 12
   },
   "ert": {
    "letti": 0,
@@ -39,8 +39,8 @@
   },
   "tfvg": {
    "letti": 649,
-   "entrati": 344,
-   "gia_a_mano": 29,
+   "entrati": 339,
+   "gia_a_mano": 27,
    "raccolta_del": "2026-12-29",
    "scartati": {
     "dura più di 45 giorni": 125,
@@ -64,11 +64,11 @@
   }
  },
  "fallimenti": {
-  "monfalcone": 1,
-  "triestecultura": 1,
-  "ert": 1
+  "monfalcone": 2,
+  "triestecultura": 2,
+  "ert": 2
  },
- "totale": 419,
+ "totale": 414,
  "da_controllare": 10,
  "categorie_non_previste": [
   "ortoteatro: Piancavallo"
