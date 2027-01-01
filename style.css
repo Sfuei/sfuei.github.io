@@ -2328,3 +2328,9 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 
 /* v46.4 · FRASI DELL'APERTURA: righe pari nei tre foglietti, così non resta una parola sola a capo */
 :root:root .leaf p{text-wrap:balance}
+
+/* ============ v46.16 · LINK ALLA PAGINA COMPLETA SUI DATI ============ */
+:root .privs__a{margin:2px 0 14px;padding-top:12px;border-top:2px dashed var(--ink);font-family:var(--font-body);font-size:15px;line-height:21px}
+:root .privs__a a{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:800;text-decoration:underline wavy var(--hot) 2px;text-underline-offset:4px}
+:root .privs__a a i{font-size:18px}
+:root .privs__a span{display:block;margin-top:3px;opacity:.85}
