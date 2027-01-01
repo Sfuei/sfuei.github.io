@@ -1380,7 +1380,7 @@ const instCome = (st, id) => st === 'ready' ? `<button class="sf-btn sf-btn--pri
     : st === 'inapp' ? '<span class="inst__nota">Da qui dentro non si può. Apri sfuei nel browser (nel menu c’è «Apri nel browser») e riprova da lì.</span>'
     : st === 'manual' ? `<span class="inst__nota">${wide.matches ? 'Apri il menu del browser e scegli <b>Installa</b>. In Safari è <b>Aggiungi al Dock</b>, nel menu File.' : 'Apri il menu del browser e scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.'}</span>` : '';
 /* v46.17 · donazioni: un collegamento e basta. Qui dentro non si paga niente: si apre la pagina del servizio (DONA[1]) in un'altra scheda */
-const DONA = ["https://ko-fi.com/roberto001", "Ko-fi"];
+const DONA = ["https://ko-fi.com/sfuei2027", "Ko-fi"];
 const donaBlock = () => DONA[0] ? `<div class="gira dona" id="dona"><i class="dona__tz" aria-hidden="true">${ART.tazzina || ''}</i><p><b>Offri un caffè a sfuei</b><span>Niente pubblicità, niente dati venduti: qui si va avanti a caffè.</span></p><a class="sf-btn sf-btn--primary dona__b" id="donaB" href="${esc(DONA[0])}" target="_blank" rel="noopener noreferrer">${ART.tazzina || ''}offri un caffè</a><small class="dona__n">Si apre ${esc(DONA[1])}, un sito a parte. Sei tu a decidere quanto, e sfuei resta gratis lo stesso.</small></div>` : '';
 const donaRiga = () => DONA[0] ? `<p class="spinta-m__n spinta-m__d"><i class="dona__tz" aria-hidden="true">${ART.tazzina || ''}</i><a id="donaR" href="${esc(DONA[0])}" target="_blank" rel="noopener noreferrer">Offri un caffè a sfuei</a></p>` : '';
 const instBlock = () => { const come = instCome(instStato(), 'instB');

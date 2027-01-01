@@ -2,7 +2,7 @@
 // Finché non lo si tocca a ko-fi.com non deve partire nessuna richiesta; toccato, si apre in un'altra scheda
 // (qui Ko-fi è finto: la rete delle prove non ci arriva). Telefono e PC insieme. Non scrive sul server.
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const U = process.env.SITO || 'https://sfuei.github.io/', KOFI = 'https://ko-fi.com/roberto001';
+const U = process.env.SITO || 'https://sfuei.github.io/', KOFI = 'https://ko-fi.com/sfuei2027';
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'], proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
