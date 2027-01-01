@@ -1298,6 +1298,7 @@ function openPrivacy() {
     ${cloud ? P('Cosa teniamo', 'Solo quello che metti tu sulla mappa, perché lo vedano gli altri: pin, note, messaggi, foto, voti, i «ci vado», le segnalazioni che mandi e il soprannome. Il punto dove attacchi un pin è pubblico: è il pin. I pin escono dalla mappa da soli quando finiscono; pin e note li stacchi quando vuoi.')
       + P('Se entri con Google', 'Google ci dice nome, email e immagine del profilo: servono solo a riconoscerti quando torni. Gli altri vedono soltanto il soprannome e la foto che scegli tu. Finché non premi «Continua con Google», Google non sa chi sei: gli arriva solo la richiesta dei caratteri, come da ogni sito che usa Google Fonts. Quando lo premi ti porto sulla sua pagina, passando da Supabase, e poi torni qui.')
       : P('Cosa teniamo', 'In questa versione di prova pin, note e profilo restano solo su questo dispositivo. Nella versione online quello che attacchi sta su una bacheca condivisa, perché lo vedano gli altri.')}
+    ${DONA[0] ? P('Se offri un caffè', 'Il pulsante «offri un caffè» è un collegamento: apre ' + esc(DONA[1]) + ', un sito a parte con le sue regole. Si paga lì, da qui non passa niente e finché non lo tocchi a quel sito non arriva niente.') : ''}
     ${P('Sul tuo dispositivo', 'Preferiti, soprannome e il comune da cui parti stanno nella memoria del browser. Li cancelli svuotando i dati del sito.')}
     ${cloud ? P('Chi fa funzionare l’app', 'Le pagine e la cartina arrivano da GitHub, i caratteri da Google Fonts, le icone da jsDelivr; pin, foto e accesso stanno su Supabase. Quando attacchi un pin, il punto che hai scelto va a OpenStreetMap per trovare il nome della via. Come per ogni sito, questi servizi vedono l’indirizzo internet del tuo dispositivo. La tua posizione non la riceve nessuno.') + '<p class="privs__a"><a id="privA" href="privacy/" target="_blank" rel="noopener">La pagina completa sui tuoi dati<i class="ti ti-external-link" aria-hidden="true"></i></a><span>Le stesse cose per esteso, più tutto quello che riguarda Google.</span></p>' : ''}
     <button class="sf-btn sf-btn--primary" id="privOk">Ho capito</button></div>`);
@@ -1378,6 +1379,10 @@ const instCome = (st, id) => st === 'ready' ? `<button class="sf-btn sf-btn--pri
     : st === 'ios' ? '<ol class="inst__passi"><li>Tocca <b>Condividi</b>: il quadrato con la freccia in su. Se non lo vedi, sta dietro i tre puntini.</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li></ol>'
     : st === 'inapp' ? '<span class="inst__nota">Da qui dentro non si può. Apri sfuei nel browser (nel menu c’è «Apri nel browser») e riprova da lì.</span>'
     : st === 'manual' ? `<span class="inst__nota">${wide.matches ? 'Apri il menu del browser e scegli <b>Installa</b>. In Safari è <b>Aggiungi al Dock</b>, nel menu File.' : 'Apri il menu del browser e scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.'}</span>` : '';
+/* v46.17 · donazioni: un collegamento e basta. Qui dentro non si paga niente: si apre la pagina del servizio (DONA[1]) in un'altra scheda */
+const DONA = ["https://ko-fi.com/roberto001", "Ko-fi"];
+const donaBlock = () => DONA[0] ? `<div class="gira dona" id="dona"><i class="dona__tz" aria-hidden="true">${ART.tazzina || ''}</i><p><b>Offri un caffè a sfuei</b><span>Niente pubblicità, niente dati venduti: qui si va avanti a caffè.</span></p><a class="sf-btn sf-btn--primary dona__b" id="donaB" href="${esc(DONA[0])}" target="_blank" rel="noopener noreferrer">${ART.tazzina || ''}offri un caffè</a><small class="dona__n">Si apre ${esc(DONA[1])}, un sito a parte. Sei tu a decidere quanto, e sfuei resta gratis lo stesso.</small></div>` : '';
+const donaRiga = () => DONA[0] ? `<p class="spinta-m__n spinta-m__d"><i class="dona__tz" aria-hidden="true">${ART.tazzina || ''}</i><a id="donaR" href="${esc(DONA[0])}" target="_blank" rel="noopener noreferrer">Offri un caffè a sfuei</a></p>` : '';
 const instBlock = () => { const come = instCome(instStato(), 'instB');
   return come ? `<div class="gira inst" id="inst"><p><b>${wide.matches ? 'Scarica sfuei' : 'Metti sfuei sul telefono'}</b><span>${wide.matches ? 'Un’icona tra le tue app, e si apre in una finestra tutta sua.' : 'Un’icona tra le tue app, e si apre a tutto schermo.'}</span></p>${come}</div>` : ''; };
 const instChiedi = () => { try { inst.ask().then(ok => { if (ok) toast('Fatto! La trovi tra le tue app.', 4000); if (view === 'me') drawPanel(); if (window.__spinta) window.__spinta.posa(); }, err => console.warn(err)); } catch (err) { console.warn(err); } };
@@ -1430,6 +1435,7 @@ function drawPanel() {
       ${posBlock()}
       <div class="gira"><i class="gira__fg" aria-hidden="true">${foglio('lato')}</i><p><b>Fai girare sfuei</b><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o" id="giraO">${giraOpz()}</div></div>
       ${instBlock()}
+      ${donaBlock()}
       ${privBlock()}
       <div class="group is-favs" id="gFav">${heart(true)}Preferiti · ${F.n}</div>
       ${F.n ? fsub('Eventi', F.ev, row) + fsub('Posti', F.pl, row) + fsub('Note', F.nt, mrow) + '<p class="sf-small fav-foot">Tocca una voce e ti porto lì sulla mappa. Gli eventi escono da soli quando finiscono.</p>'
@@ -1952,7 +1958,7 @@ if (conGoogle()) {
     if (urta()) app.classList.add('spinta-stretta'); if (urta()) app.classList.add('spinta-fitta'); };
   const mostra = k => { stato = K.includes(k) && !B[k].hidden ? k : ''; scrivi(); posa(); };
   /* i foglietti. Condividi: le strade una per una. Scarica: il pulsante dove il browser lo permette, altrimenti come si fa */
-  const giraPop = () => `<p class="spinta-m__h"><b>Manda sfuei a qualcuno</b><i class="spinta-fg" aria-hidden="true">${foglio('lato')}</i><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o">${giraOpz()}</div>`;
+  const giraPop = () => `<p class="spinta-m__h"><b>Manda sfuei a qualcuno</b><i class="spinta-fg" aria-hidden="true">${foglio('lato')}</i><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o">${giraOpz()}</div>${donaRiga()}`;
   const instPop = () => { const pc = wide.matches, url = appUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
     return `<p class="spinta-m__h"><b>${pc ? 'Scarica sfuei' : 'Metti sfuei sul telefono'}</b><span>${pc ? 'Un’icona tra le tue app, e si apre in una finestra tutta sua. È gratis.' : 'Un’icona tra le tue app, e si apre a tutto schermo. È gratis.'}</span></p>${instCome(instStato(), 'instP')}${pc && url ? `<p class="spinta-m__n"><i class="ti ti-device-mobile" aria-hidden="true"></i><span>La vuoi sul telefono? Apri <b>${esc(url)}</b> dal telefono e tocca <b>Scarica</b>.</span></p>` : ''}`; };
   const chiudi = () => { clearTimeout(th); aperto = ''; fisso = false; menu.hidden = true; for (const x of K) B[x].setAttribute('aria-expanded', 'false'); };

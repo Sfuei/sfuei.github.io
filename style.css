@@ -2331,6 +2331,18 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 
 /* ============ v46.16 · LINK ALLA PAGINA COMPLETA SUI DATI ============ */
 :root .privs__a{margin:2px 0 14px;padding-top:12px;border-top:2px dashed var(--ink);font-family:var(--font-body);font-size:15px;line-height:21px}
-:root .privs__a a{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:800;text-decoration:underline wavy var(--hot) 2px;text-underline-offset:4px}
+:root .privs__a a{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0;color:var(--ink);font-weight:800;text-decoration:underline wavy var(--hot) 2px;text-underline-offset:4px}
 :root .privs__a a i{font-size:18px}
 :root .privs__a span{display:block;margin-top:3px;opacity:.85}
+
+/* ============ v46.17 · DONAZIONI ============ */
+:root .gira.dona{box-shadow:5px 5px 0 0 var(--cat-musica);transform:rotate(-.4deg)}
+:root .gira .dona__tz{flex:0 0 54px;display:block;align-self:flex-start;margin:2px 0 0 2px;rotate:-7deg;font-style:normal}
+:root .dona__tz .art{display:block;width:100%;height:auto;stroke-width:1.9}
+:root:root .gira a.dona__b{display:inline-flex;align-items:center;gap:8px;text-decoration:none;rotate:.6deg}
+:root .dona__b .art{width:24px;height:24px;flex:none}
+:root .gira .dona__n{flex:1 1 100%;font-family:var(--font-body);font-size:13.5px;line-height:19px;opacity:.85}
+:root .spinta-m__d{align-items:center;font-family:var(--font-hand);font-weight:600;font-size:20px;line-height:21px}
+:root .spinta-m__d .dona__tz{flex:0 0 26px;rotate:-7deg}
+@media (max-height:620px){:root .spinta-m__d{display:none}}
+:root .spinta-m__d a{color:inherit;text-decoration:underline wavy var(--hot) 2px;text-underline-offset:4px}
