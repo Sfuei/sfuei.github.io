@@ -1,0 +1,42 @@
+// v46.15 · «qui vicino» a strada (tappe in ordine di distanza) e tastiera di sfuei per la ricerca su telefono.
+// Posizione finta a Udine centro. PC=1: su schermo grande la tastiera nostra non deve comparire. Non scrive sul server.
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const U = process.env.SITO || 'https://sfuei.github.io/', PC = !!process.env.PC, OUT = process.env.OUT || '/tmp/t/v4615-' + (PC ? 'pc-' : 'tel-');
+const VP = PC ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'], proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
+  const ctx = await b.newContext({ ...VP, locale: 'it-IT', timezoneId: 'Europe/Rome', permissions: ['geolocation'], geolocation: { latitude: 46.0637, longitude: 13.2356, accuracy: 25 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
+  await p.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: '/tmp/t/tabler/package/dist/' + r.request().url().split('/dist/')[1].split('?')[0] }));
+  const tocca = s => PC ? p.click(s) : p.tap(s);
+  const largo = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  try {
+    await p.goto(U, { waitUntil: 'load' }); await p.waitForTimeout(4500); if (await p.isVisible('#introGo').catch(() => false)) { await tocca('#introGo'); await p.waitForTimeout(1500); }
+    // ---------- tastiera ----------
+    const im0 = await p.getAttribute('#q', 'inputmode');
+    if (PC) { ok(im0 !== 'none', 'PC: il campo di ricerca resta normale'); await p.click('#q'); await p.waitForTimeout(500); ok(!(await p.isVisible('#kb').catch(() => false)), 'PC: la tastiera nostra non compare'); await p.keyboard.type('udine'); ok((await p.inputValue('#q')) === 'udine', 'PC: si scrive con la tastiera vera'); await p.fill('#q', ''); await p.keyboard.press('Escape').catch(() => {}); await p.mouse.click(900, 500); }
+    else {
+      ok(im0 === 'none', 'telefono: il campo di ricerca non chiama la tastiera di sistema (inputmode none)'); await p.tap('#q'); await p.waitForTimeout(600);
+      const k = await p.evaluate(() => { const e = document.querySelector('#kb'), r = e?.getBoundingClientRect(), d = document.querySelector('#dock'), q = document.querySelector('#q').getBoundingClientRect(); return r ? { visibile: !e.hidden && r.height > 100, inFondo: Math.abs(r.bottom - innerHeight) < 3, largo: r.left >= -1 && r.right <= innerWidth + 1, h: Math.round(r.height), dock: d ? getComputedStyle(d).display !== 'none' && getComputedStyle(d).visibility !== 'hidden' && d.getBoundingClientRect().height > 0 && d.getBoundingClientRect().top < r.top : false, campoLibero: q.bottom <= r.top, on: document.documentElement.classList.contains('kb-on'), tasti: e.querySelectorAll('.kb-k').length, piccolo: Math.min(...[...e.querySelectorAll('.kb-k')].map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height)))) } : null; });
+      ok(!!k && k.visibile && k.inFondo && k.largo && k.on, 'toccato il campo compare la tastiera di sfuei, in fondo e dentro lo schermo (' + JSON.stringify(k) + ')'); ok(!!k && k.campoLibero, 'il campo resta in vista sopra la tastiera'); ok(!!k && k.piccolo >= 28, 'il tasto più piccolo misura ' + (k && k.piccolo) + ' px'); await p.screenshot({ path: OUT + 'tastiera.png' });
+      for (const c of 'udinr') await p.tap('#kb [data-c="' + c + '"]'); await p.tap('#kb [data-k="via"]'); await p.tap('#kb [data-c="e"]'); await p.waitForTimeout(300); ok((await p.inputValue('#q')) === 'udine', 'si scrive e si cancella («' + (await p.inputValue('#q')) + '»)');
+      await p.tap('#kb [data-k="su"]'); await p.tap('#kb [data-c="a"]'); await p.tap('#kb [data-k="123"]'); await p.tap('#kb [data-c="7"]'); await p.tap('#kb [data-k="abc"]'); await p.tap('#kb [data-k="spazio"]'); await p.waitForTimeout(200); ok((await p.inputValue('#q')) === 'udineA7 ', 'maiuscola, numeri e spazio («' + (await p.inputValue('#q')) + '»)');
+      await p.fill('#q', ''); await p.tap('#q'); await p.waitForTimeout(300); for (const c of 'tolmezzo') await p.tap('#kb [data-c="' + c + '"]'); const c0 = await p.evaluate(() => (document.querySelector('#count, .conto')?.innerText || '').trim());
+      await p.tap('#kb [data-k="cerca"]'); await p.waitForTimeout(2500); ok(!(await p.isVisible('#kb')) && !(await p.evaluate(() => document.documentElement.classList.contains('kb-on'))), '«cerca» chiude la tastiera'); ok((await p.inputValue('#q')) === 'tolmezzo', 'e la ricerca resta nel campo'); await p.screenshot({ path: OUT + 'cercato.png' });
+      await p.tap('#q'); await p.waitForTimeout(400); await p.tap('#kb .kb-giu'); await p.waitForTimeout(400); ok(!(await p.isVisible('#kb')), 'la freccia in giù la chiude');
+      await p.tap('#q'); await p.waitForTimeout(400); await p.tap('#kb .kb-sis'); await p.waitForTimeout(600); ok(!(await p.isVisible('#kb')) && (await p.getAttribute('#q', 'inputmode')) !== 'none', '«tastiera del telefono» ridà quella di sistema');
+      await p.fill('#q', ''); await p.evaluate(() => document.querySelector('#q').blur()); await p.waitForTimeout(500); ok(await largo(), 'niente esce di lato');
+    }
+    // ---------- qui vicino ----------
+    await tocca('#quiB'); await p.waitForTimeout(1500); if (await p.isVisible('#quiSi').catch(() => false)) await tocca('#quiSi'); await p.waitForTimeout(7000);
+    if (!(await p.isVisible('.sf-sheet.is-qui .qv').catch(() => false))) { await tocca('#quiB').catch(() => {}); await p.waitForTimeout(2500); }
+    const q = await p.evaluate(() => { const s = document.querySelector('.sf-sheet.is-qui .quiv.qv'); if (!s) return null; const li = [...s.querySelectorAll('#qvStrada > li')], t = li.filter(x => x.classList.contains('qv-s')), r = s.getBoundingClientRect();
+      return { qui: !!s.querySelector('li.qv-qui'), tappe: t.length, ev: t.filter(x => x.classList.contains('is-ev')).length, pl: t.filter(x => x.classList.contains('is-pl')).length, nt: t.filter(x => x.classList.contains('is-nt')).length, cartelli: s.querySelectorAll('li.qv-f').length, fine: !!s.querySelector('li.qv-fine'), filtri: [...s.querySelectorAll('#qvFi [data-q]')].map(x => x.dataset.q + ':' + x.innerText.replace(/\s+/g, '')), largo: r.left >= -1 && r.right <= innerWidth + 1, vecchio: !!document.querySelector('.nearby'), spegni: !!s.querySelector('#quiOff'), priv: !!s.querySelector('#quiPriv') }; });
+    ok(!!q && q.qui && q.tappe > 0 && !q.vecchio, '«qui vicino» apre la strada nuova: punto di partenza e ' + (q && q.tappe) + ' tappe (' + JSON.stringify(q) + ')'); ok(!!q && q.largo && await largo(), 'sta dentro lo schermo'); ok(!!q && q.spegni && q.priv, 'restano «spegni» e la nota sulla posizione'); await p.screenshot({ path: OUT + 'qui-vicino.png' });
+    if (q && q.filtri.length > 1 && q.ev) { await tocca('#qvFi [data-q="ev"]'); await p.waitForTimeout(600); const f = await p.evaluate(() => { const t = [...document.querySelectorAll('#qvStrada > li.qv-s')].filter(x => x.getBoundingClientRect().height > 0); return { n: t.length, soloEv: t.every(x => x.classList.contains('is-ev')) }; }); ok(f.n > 0 && f.soloEv && f.n === q.ev, 'il filtro «eventi» lascia solo gli eventi (' + f.n + ')'); await tocca('#qvFi [data-q="tutto"]'); await p.waitForTimeout(400); }
+    else console.log('     (un solo genere qui vicino: niente filtri da provare)');
+    const primo = await p.evaluate(() => { const c = document.querySelector('#qvStrada .qv-c[data-near]'); return c ? c.innerText.replace(/\s+/g, ' ').trim().slice(0, 60) : ''; });
+    await p.locator('#qvStrada .qv-c[data-near]').first().scrollIntoViewIfNeeded(); await tocca('#qvStrada .qv-c[data-near] >> nth=0'); await p.waitForTimeout(1500);
+    const h2 = (await p.locator('.sf-sheet h2').first().innerText().catch(() => '')).trim(); ok(!!h2 && !(await p.isVisible('.sf-sheet.is-qui .qv').catch(() => false)), 'toccata la prima tappa («' + primo + '») si apre la sua scheda («' + h2.slice(0, 50) + '»)'); await p.screenshot({ path: OUT + 'tappa.png' });
+  } finally { console.log('errori di pagina: ' + (errs.length ? errs.join(' | ') : 'nessuno')); await b.close(); }
+})();

@@ -1235,14 +1235,35 @@ function openQui(move = true) {
   const plT = PLACES.filter(x => x.ll).sort(byD); let pl = plT.filter(x => d(x) <= 10).slice(0, 6); const plL = pl.length < 2 && plT.length > pl.length; if (plL) pl = plT.slice(0, 3);
   const nt = allMarks().filter(m => m.ll && mscore(m) > GONE && d(m) <= 5).sort(byD).slice(0, 3);
   const tw = TW.slice().sort((x, y) => dist([x[2], x[3]], o) - dist([y[2], y[3]], o))[0], dove = tw && dist([tw[2], tw[3]], o) < 12 ? tw[0] : '';
+  /* v46.15 · la strada da qui: tutto in fila dal più vicino, con i cartelli delle distanze */
+  const FASCE = [['a due passi', 'passi', 'entro 1 km'], ['in bici', 'bici', 'entro 5 km'], ['più in là', 'segnavia', 'entro 20 km'], ['fuori mano', 'treno', 'i più vicini che ci sono']];
+  const ORD = { ev: 0, nt: 1, pl: 2 }, metriN = k => k < 0.95 ? Math.max(1, Math.round(k * 10)) / 10 : k < 9.5 ? +k.toFixed(1) : Math.round(k);
+  const fascia = k => k <= 1 ? 0 : k <= 5 ? 1 : k <= 20 ? 2 : 3, metri = k => fmtNear(k).replace(/^a /, '');
+  /* un po' per cartello, così la strada arriva lontano anche in città: fino a 5 eventi e 3 posti a due passi, altrettanti in bici e più in là */
+  const perFascia = (L, n) => [0, 1, 2].flatMap(f => L.filter(x => fascia(d(x)) === f).slice(0, n));
+  if (!evL) ev = perFascia(evT.filter(x => d(x) <= 20), 5); if (!plL) pl = perFascia(plT.filter(x => d(x) <= 10), 3);
+  const tappe = [...ev.map(x => ['ev', x]), ...pl.map(x => ['pl', x]), ...nt.map(x => ['nt', x])].map(([q, x]) => [q, x, d(x)]).sort((x, y) => (metriN(x[2]) - metriN(y[2])) || (ORD[x[0]] - ORD[y[0]]) || (x[2] - y[2]));   /* a pari distanza scritta, prima gli eventi */
+  let fa = -1; const strada = tappe.map(([q, x, k], i) => { const f = fascia(k), cart = f !== fa ? `<li class="qv-f" data-f="${f}"><span class="qv-fl">${ART[FASCE[f][1]] || ''}${FASCE[f][0]}</span><small>${FASCE[f][2]}</small></li>` : ''; fa = f;
+    const corpo = q === 'nt' ? `<button type="button" class="qv-c is-nt" data-mark="${esc(x.id)}"><span class="dot l${mlevel(x)}" aria-hidden="true"></span><span><b>${esc(x.t)}</b><small>nota lasciata qui · ${ups(x)} utile</small></span></button>`
+      : `<button type="button" class="qv-c" data-near="${esc(x.id)}">${isPlace(x) ? stamp(x, 'in-row') : `<span class="sq c-${x.c}">${sym(x)}</span>`}<span><b>${esc(x.t)}</b><small>${esc(q === 'pl' ? (x.tag || 'Posto') : span(x))}</small></span></button>`;
+    return cart + `<li class="qv-s is-${q} r${i % 3}" data-f="${f}"><span class="qv-m">${metri(k)}</span><span class="qv-n" aria-hidden="true"></span>${corpo}</li>`; }).join('');
+  const quanti = [['tutto', 'tutto', tappe.length], ['ev', 'eventi', ev.length], ['pl', 'posti', pl.length], ['nt', 'note', nt.length]].filter(x => x[0] === 'tutto' || x[2]);
   sheet(`<button class="sf-iconbtn sheet-x" id="x" aria-label="Chiudi"><i class="ti ti-x" aria-hidden="true"></i></button>
-    <div class="quiv"><span class="quiv__k"><span class="quiv__d" aria-hidden="true"></span>sei qui${dove ? ' · ' + esc(dove) : ''}</span><h2 class="sf-title">Qui vicino</h2>
+    <div class="quiv qv">
+    <div class="qv-top"><span class="qv-k">sei qui${dove ? ' · ' + esc(dove) : ''}</span><h2 class="sf-title">Qui vicino</h2><p class="qv-sub">${g}, dal più vicino al più lontano</p></div>
     ${qui.acc > 400 ? `<p class="sf-small quiv__a"><i class="ti ti-info-circle" aria-hidden="true"></i>Il tuo dispositivo dà una posizione approssimativa: può sbagliare di ${qui.acc < 950 ? Math.round(qui.acc / 100) * 100 + ' m' : 'circa ' + Math.round(qui.acc / 1000) + ' km'}.</p>` : ''}
-    <div class="nearby"><b>Eventi, ${g}</b>${ev.length ? (evL ? '<small class="quiv__l">Qui attorno niente: questi sono i più vicini.</small>' : '') + ev.map(x => nb(x, span(x) + ' · ' + fmtNear(d(x)))).join('') : `<p class="sf-small quiv__0">Nessun evento ${g}. Prova un altro giorno, in alto.</p>`}</div>
-    ${pl.length ? `<div class="nearby"><b>Posti da vedere</b>${plL ? '<small class="quiv__l">Qui attorno niente: questi sono i più vicini.</small>' : ''}${pl.map(x => nb(x, (x.tag || 'Posto') + ' · ' + fmtNear(d(x)))).join('')}</div>` : ''}
-    ${nt.length ? `<div class="nearby quiv__n"><b>Note lasciate qui attorno</b>${nt.map(mrow).join('')}</div>` : ''}
+    ${quanti.length > 2 ? `<div class="qv-fi" id="qvFi" role="group" aria-label="Cosa vuoi vedere">${quanti.map(([q, n, c], i) => `<button type="button" data-q="${q}" class="${i ? '' : 'is-on'}" aria-pressed="${!i}">${n}<small>${c}</small></button>`).join('')}</div>` : ''}
+    <ol class="qv-strada" id="qvStrada"><li class="qv-qui"><span class="qv-m"></span><span class="quiv__d" aria-hidden="true"></span><span class="qv-tu">tu sei qui</span></li>
+      ${!ev.length ? `<li class="qv-0"><span class="qv-m"></span><span class="qv-n" aria-hidden="true"></span><p class="sf-small">Nessun evento ${g}. Prova un altro giorno, in alto.</p></li>` : ''}
+      ${strada}
+      <li class="qv-fine"><span class="qv-m"></span><span class="qv-n" aria-hidden="true"></span><span class="qv-tu">più in là c’è tutta la mappa</span></li></ol>
     ${quiLucchetto()}
     <div class="quiv__b"><button class="sf-btn" id="quiOff">Spegni il puntino</button><button type="button" class="lnk" id="quiPriv">Come trattiamo i tuoi dati</button></div></div>`);
+  document.querySelector('.sf-sheet')?.classList.add('is-qui');
+  if ($('qvFi')) $('qvFi').onclick = ev2 => { const b2 = ev2.target.closest('button'); if (!b2) return; const q = b2.dataset.q, st = $('qvStrada');
+    [...$('qvFi').children].forEach(x => { x.classList.toggle('is-on', x === b2); x.setAttribute('aria-pressed', x === b2); });
+    st.querySelectorAll('.qv-s').forEach(li => { li.hidden = q !== 'tutto' && !li.classList.contains('is-' + q); });
+    st.querySelectorAll('.qv-f').forEach(li => { li.hidden = ![...st.querySelectorAll(`.qv-s[data-f="${li.dataset.f}"]`)].some(x => !x.hidden); }); };
   $('x').onclick = close; $('quiOff').onclick = () => quiSpegni(); $('quiPriv').onclick = openPrivacy;
   document.querySelectorAll('.sf-sheet [data-near]').forEach(k => { k.onclick = () => { const t = byId(k.dataset.near); if (!t) return; showDay(t); open(t.id); }; });
   document.querySelectorAll('.sf-sheet [data-mark]').forEach(k => { k.onclick = () => { const id = k.dataset.mark; close(); if (!wide.matches) setView('map'); openMark(id); }; });
@@ -2003,4 +2024,49 @@ function listTop() { const HD = hdS(), p = $('panel'), t = Math.min(p.scrollTop,
   hdMeasure();
 }
 /* ---------- fine v34 ---------- */
+
+/* v46.15 · tastiera nostra per la ricerca, su telefono: quella di sistema non si apre (inputmode none), i tasti scrivono nel campo */
+(() => { const inp = $('q'), dito = matchMedia('(pointer: coarse)'); if (!inp) return;
+  let sistema = false;   /* «tastiera del telefono»: chi la preferisce (dettatura, altre lingue) la riprende, fino alla prossima apertura dell'app */
+  const serve = () => dito.matches && !wide.matches && !sistema;
+  const STRATI = { a: [['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], ['su', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'via'], ['123', '’', 'spazio', '.', 'cerca']],
+    n: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], ['-', '/', ':', ';', '(', ')', '€', '&', '@', '"'], ['#', ',', '?', '!', '+', '=', '%', '*', 'via'], ['abc', '’', 'spazio', '.', 'cerca']] };
+  const ACC = { a: 'àá', e: 'èé', i: 'ìí', o: 'òó', u: 'ùú' };
+  const NOMI = { su: ['Maiuscola', '<i class="ti ti-arrow-big-up" aria-hidden="true"></i>'], via: ['Cancella', '<i class="ti ti-backspace" aria-hidden="true"></i>'], spazio: ['Spazio', '<span>spazio</span>'], cerca: ['Cerca', '<i class="ti ti-search" aria-hidden="true"></i>cerca'], '123': ['Numeri e simboli', '123'], abc: ['Lettere', 'abc'] };
+  let kb = null, strato = 'a', su = false, lungo = 0, ripeti = 0, pop = null;
+  const scrivi = ch => { const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a; inp.setRangeText(ch, a, b, 'end'); inp.dispatchEvent(new Event('input', { bubbles: true })); };
+  const togli = () => { const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a; if (a === b && !a) return; inp.setRangeText('', a === b ? a - 1 : a, b, 'end'); inp.dispatchEvent(new Event('input', { bubbles: true })); };
+  const disegna = () => { kb.className = 'kb' + (su ? ' is-su' : '') + ' kb-' + strato;
+    kb.innerHTML = `<button type="button" class="kb-sis" data-k="sis">tastiera del telefono</button><button type="button" class="kb-giu" data-k="giu" aria-label="Chiudi la tastiera"><i class="ti ti-chevron-down" aria-hidden="true"></i></button>` + STRATI[strato].map((r, i) => `<div class="kb-r r${i}">${r.map(k => NOMI[k]
+      ? `<button type="button" class="kb-k is-${k === '123' || k === 'abc' ? 'strato' : k}" data-k="${k}" aria-label="${NOMI[k][0]}"${k === 'su' ? ` aria-pressed="${su}"` : ''}>${NOMI[k][1]}</button>`
+      : `<button type="button" class="kb-k${ACC[k] ? ' ha-acc' : ''}" data-c="${esc(k)}">${esc(su ? k.toUpperCase() : k)}</button>`).join('')}</div>`).join(''); };
+  const popVia = () => { pop?.remove(); pop = null; };
+  const chiudi = () => { clearTimeout(lungo); clearInterval(ripeti); popVia(); if (kb) kb.hidden = true; document.documentElement.classList.remove('kb-on'); };
+  const apri = () => { if (!serve()) return; if (!kb) { kb = document.createElement('div'); kb.id = 'kb'; kb.setAttribute('role', 'group'); kb.setAttribute('aria-label', 'Tastiera di sfuei');
+      document.body.appendChild(kb);
+      /* i tasti non rubano il fuoco al campo: il cursore resta dov'è */
+      const giu = ev => { ev.preventDefault(); const b = ev.target.closest('button'); if (!b) return popVia();
+        if (b.dataset.a) { scrivi(b.dataset.a); if (su) { su = false; disegna(); } return popVia(); } popVia();
+        b.classList.add('is-giu'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+        const k = b.dataset.k, c = b.dataset.c;
+        if (k === 'via') { togli(); clearTimeout(lungo); lungo = setTimeout(() => { ripeti = setInterval(togli, 70); }, 420); }
+        else if (c && ACC[c]) { clearTimeout(lungo); lungo = setTimeout(() => { lungo = 0; const r = b.getBoundingClientRect(); pop = document.createElement('div'); pop.className = 'kb-pop';
+          pop.innerHTML = [...ACC[c]].map(x => `<button type="button" class="kb-k" data-a="${su ? x.toUpperCase() : x}">${su ? x.toUpperCase() : x}</button>`).join(''); kb.appendChild(pop);
+          const kr = kb.getBoundingClientRect(); pop.style.left = Math.max(4, Math.min(kr.width - pop.offsetWidth - 4, r.left - kr.left + r.width / 2 - pop.offsetWidth / 2)) + 'px'; pop.style.top = (r.top - kr.top - pop.offsetHeight - 6) + 'px'; b.dataset.lungo = '1'; }, 380); } };
+      const su_ = ev => { clearInterval(ripeti); const b = kb.querySelector('.is-giu'); if (!b) return; b.classList.remove('is-giu'); const k = b.dataset.k, c = b.dataset.c; if (c && ACC[c]) clearTimeout(lungo);
+        if (ev.type === 'touchcancel') return; if (k === 'via') return clearTimeout(lungo);
+        if (b.dataset.lungo) { delete b.dataset.lungo; return; }
+        if (c) { scrivi(su ? c.toUpperCase() : c); if (su) { su = false; disegna(); } }
+        else if (k === 'spazio') scrivi(' '); else if (k === 'su') { su = !su; disegna(); } else if (k === '123' || k === 'abc') { strato = k === '123' ? 'n' : 'a'; su = false; disegna(); }
+        else if (k === 'cerca') { inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); inp.blur(); chiudi(); }
+        else if (k === 'giu') { inp.blur(); chiudi(); }
+        else if (k === 'sis') { sistema = true; inp.blur(); veste(); setTimeout(() => inp.focus(), 80); } };
+      /* eventi del dito, non del puntatore: tenendo premuto il browser annulla il puntatore, il dito no. Il mouse resta come riserva */
+      kb.addEventListener('touchstart', giu, { passive: false }); kb.addEventListener('touchend', su_); kb.addEventListener('touchcancel', su_);
+      kb.addEventListener('mousedown', giu); kb.addEventListener('mouseup', su_); kb.addEventListener('contextmenu', ev => ev.preventDefault()); }
+    strato = 'a'; su = false; disegna(); kb.hidden = false; document.documentElement.classList.add('kb-on'); };
+  const veste = () => { if (serve()) inp.setAttribute('inputmode', 'none'); else { inp.removeAttribute('inputmode'); chiudi(); } };
+  veste(); dito.addEventListener?.('change', veste); wide.addEventListener?.('change', veste);
+  inp.addEventListener('focus', apri); inp.addEventListener('click', () => { if (serve() && (!kb || kb.hidden)) apri(); }); inp.addEventListener('blur', chiudi);
+})();
 }
