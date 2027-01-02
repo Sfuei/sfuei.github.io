@@ -732,7 +732,7 @@ function ordina() {
   eventi.forEach(m => { const h = m.getElement().querySelector('.pin-h'), r = rc(h); if (!r) return;
     if (fermi.some(o => o.o !== m && !o.nota && ovl(r, o, 1) > 0)) m.getElement().classList.add('no-h'); else fermi.push({ ...r, o: m, h: 1 }); });
   /* i comandi appoggiati sopra la mappa: un nome non ci deve finire sotto */
-  document.querySelectorAll('#count, #leg, #spinta, #scarica, #quiB, #dock .scrib, #add, #rail, #addMenu:not([hidden]), .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-left, #side .top, #days, #cats, #side .tabs').forEach(x => { const r = rc(x); if (r && ovl(r, { l: M.left, t: M.top, r: M.right, b: M.bottom }) > 0) molli.push(r); });
+  document.querySelectorAll('#count, #masc, #leg, #spinta, #scarica, #caffe, #quiB, #dock .scrib, #add, #rail, #addMenu:not([hidden]), .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-left, #side .top, #days, #cats, #side .tabs').forEach(x => { const r = rc(x); if (r && ovl(r, { l: M.left, t: M.top, r: M.right, b: M.bottom }) > 0) molli.push(r); });
   /* v46.1 · il tondo «+» del pulsante attacca si muove (salta all'ingresso, si alza al passaggio del mouse): si conta dov'è da fermo */
   { const a = rc($('add')); if (a && ovl(a, { l: M.left, t: M.top, r: M.right, b: M.bottom }) > 0) { const cx = (a.l + a.r) / 2; molli.push({ l: cx - 17, r: cx + 17, t: a.t - 17, b: a.t + 17 }); } }
   /* v45 · e nemmeno un hashtag: se finisce sotto un comando si toglie */
@@ -1891,10 +1891,13 @@ document.querySelectorAll('.brand .lg-tile .lg-sheet').forEach(x => x.insertAdja
 /* v46.9 · gli occhi del logo in alto seguono il mouse, o l'ultimo tocco del dito. Sul logo guardano dritto; lontano, verso il punto */
 { const B = document.querySelector('.top .brand'), T = B && B.querySelector('.lg-tile'); let quando = 0, poi = 0;
   const guarda = (px, py) => { quando = performance.now(); const r = T.getBoundingClientRect(); if (!r.width) return; const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 70);
-    B.style.setProperty('--ox', (-.26 + dx / d * k * 1.05).toFixed(2)); B.style.setProperty('--oy', (-.93 + dy / d * k * 1.25).toFixed(2)); B.classList.add('segue'); };
+    const C = T.parentElement; C.style.setProperty('--ox', (-.26 + dx / d * k * 1.05).toFixed(2)); C.style.setProperty('--oy', (-.93 + dy / d * k * 1.25).toFixed(2)); C.classList.add('segue'); };
   /* al massimo una misura ogni 50 ms, e l'ultima posizione arriva sempre */
   const su = ev => { const x = ev.clientX, y = ev.clientY; clearTimeout(poi); if (performance.now() - quando >= 50) guarda(x, y); else poi = setTimeout(() => guarda(x, y), 50); };
   if (T) { addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') su(ev); }, { passive: true }); addEventListener('pointerdown', su, { passive: true }); } }
+/* v46.18 · la faccina lascia la testata (lì resta solo la scritta) e va sulla mappa, a sinistra del cartellino */
+{ const T = document.querySelector('.top .brand .lg-tile'), c = $('count'); if (T && c) { const m = document.createElement('span'); m.id = 'masc'; m.className = 'masc'; m.setAttribute('aria-hidden', 'true'); m.append(T); c.before(m);
+    const d = document.createElement('button'); d.type = 'button'; d.id = 'mascDice'; d.className = 'masc-dice'; d.hidden = true; c.after(d); } }
 /* v41 · il soprannome si riscrive sul server solo se non si sta tornando da Google: entrando in un profilo che c'è già vale il suo */
 if (cloud) { sync(); setInterval(sync, 20e3); addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   if (nick.trim()) Promise.resolve(cloud.landed).then(r => { if (!r || r.how === 'cancelled' || r.how === 'failed') cloud.nick(nick.trim()).catch(() => {}); }, () => {}); }
@@ -1932,20 +1935,25 @@ if (conGoogle()) {
 {
   const leg = $('leg'), duo = document.createElement('div'), menu = document.createElement('div'), app = $('app');
   duo.id = 'duo'; duo.className = 'duo';
-  duo.innerHTML = '<button type="button" id="spinta" class="duo__b is-gira" data-k="gira" aria-haspopup="true" aria-expanded="false"><i class="ti ti-share" aria-hidden="true"></i><span class="duo__t"></span></button>'
+  const CAFFE = true && !!DONA[0];   /* v46.19 · il caffè come terzo tasto */
+  duo.innerHTML = (CAFFE ? '<button type="button" id="caffe" class="duo__b is-dona" data-k="dona" aria-haspopup="true" aria-expanded="false"><i class="ti ti-coffee" aria-hidden="true"></i><span class="duo__t"></span></button>' : '') + '<button type="button" id="spinta" class="duo__b is-gira" data-k="gira" aria-haspopup="true" aria-expanded="false"><i class="ti ti-share" aria-hidden="true"></i><span class="duo__t"></span></button>'
     + '<button type="button" id="scarica" class="duo__b is-inst" data-k="inst" aria-haspopup="true" aria-expanded="false"><i class="ti ti-download" aria-hidden="true"></i><span class="duo__t"></span></button>';
   menu.id = 'spintaM'; menu.className = 'spinta-m'; menu.hidden = true; leg.after(duo, menu);
-  const B = { gira: $('spinta'), inst: $('scarica') }, K = ['gira', 'inst'], topo = ev => ev.pointerType === 'mouse';   /* il foglietto al passaggio è solo per il mouse vero: un dito tocca e basta */
-  const NOME = { gira: 'Condividi', inst: 'Scarica l’app' }, DICE = { gira: 'ti piace? falla girare', inst: 'mettila sul telefono' };
-  const ARIA = { gira: 'Condividi sfuei: mandala a qualcuno', inst: 'Scarica sfuei: mettila tra le tue app' };
+  const B = { gira: $('spinta'), inst: $('scarica'), dona: $('caffe') }, K = CAFFE ? ['dona', 'gira', 'inst'] : ['gira', 'inst'], O = ['gira', 'inst', 'dona'].filter(x => K.includes(x)), volte = {}, topo = ev => ev.pointerType === 'mouse';   /* il foglietto al passaggio è solo per il mouse vero: un dito tocca e basta */
+  const NOME = { gira: 'Condividi', inst: 'Scarica l’app', dona: 'Offri un caffè' }, DICE = { gira: ['ti piace? falla girare', 'condividila con gli amici', 'più siamo, più si riempie'], inst: ['mettila sul telefono', 'scarica l’app, è gratis'], dona: ['offrici un tajut', 'offrici un caffè', 'un tajut per sfuei?'] };
+  const dice = k => { const f = k === 'inst' && wide.matches ? ['scarica l’app, è gratis', 'installala, è un attimo'] : DICE[k]; return f[Math.max(0, (volte[k] || 1) - 1) % f.length]; };
+  const ARIA = { gira: 'Condividi sfuei: mandala a qualcuno', inst: 'Scarica sfuei: mettila tra le tue app', dona: 'Offri un caffè a sfuei' };
   let stato = '', aperto = '', fisso = false, giro = 0, t1 = 0, t2 = 0, th = 0;
   const puoInst = () => !!instStato();
   const scrivi = () => { for (const k of K) { const on = stato === k; B[k].classList.toggle('is-on', on); B[k].classList.toggle('is-zitto', !!stato && !on);
-    B[k].querySelector('.duo__t').textContent = on ? (k === 'inst' && wide.matches ? 'installala, è un attimo' : DICE[k]) : NOME[k]; B[k].setAttribute('aria-label', ARIA[k]); } };
+    B[k].querySelector('.duo__t').textContent = on && !parla() ? dice(k) : NOME[k]; B[k].setAttribute('aria-label', ARIA[k]); }
+    /* su PC la scritta la dice la faccina, al posto del cartellino «la nostra mappa», e il tasto giusto fa ciao */
+    const d = $('mascDice'); if (d) { const on = !!stato && parla(); d.hidden = !on; app.classList.toggle('masc-parla', on); if (on) { d.textContent = dice(stato); d.dataset.k = stato; } } };
+  const parla = () => duo.classList.contains('is-largo') && !!$('masc') && $('masc').offsetParent;
   /* quanto è largo ognuno dei due, a conti fatti (l'allungamento è animato: la misura a schermo arriverebbe tardi) */
   const larga = k => { const b = B[k], largo = duo.classList.contains('is-largo'); if (b.hidden || (stato && stato !== k && !largo)) return 0;
     return largo || stato === k ? Math.min(280, b.querySelector('i').offsetWidth + b.querySelector('.duo__t').offsetWidth + 4) : leg.offsetHeight; };
-  const sinistra = () => { const a = larga('gira'), b = larga('inst'); return leg.getBoundingClientRect().left - 8 - a - b - (a && b ? 6 : 0); };
+  const sinistra = () => { const w = K.map(larga).filter(Boolean); return leg.getBoundingClientRect().left - 8 - w.reduce((a, b) => a + b, 0) - 6 * Math.max(0, w.length - 1); };
   const urta = () => { const cr = $('count').getBoundingClientRect(), lr = leg.getBoundingClientRect(); return cr.width > 0 && cr.bottom > lr.top && cr.top < lr.bottom && cr.right > sinistra() - 10; };
   /* dove stanno: a sinistra della legenda, alti come lei. I nomi scritti si vedono solo se non arrivano al conto degli eventi;
      se nemmeno i due tondi ci stanno, il conto lascia giù «la nostra mappa» e, sugli schermi più stretti, anche «· N live».
@@ -1956,14 +1964,15 @@ if (conGoogle()) {
     app.classList.remove('spinta-stretta', 'spinta-fitta', 'spinta-on'); duo.classList.toggle('is-largo', wide.matches);
     if (wide.matches && urta()) duo.classList.remove('is-largo');
     if (urta()) app.classList.add('spinta-stretta'); if (urta()) app.classList.add('spinta-fitta'); };
-  const mostra = k => { stato = K.includes(k) && !B[k].hidden ? k : ''; scrivi(); posa(); };
+  const mostra = k => { stato = K.includes(k) && !B[k].hidden ? k : ''; if (stato) volte[stato] = (volte[stato] || 0) + 1; scrivi(); posa(); };
   /* i foglietti. Condividi: le strade una per una. Scarica: il pulsante dove il browser lo permette, altrimenti come si fa */
-  const giraPop = () => `<p class="spinta-m__h"><b>Manda sfuei a qualcuno</b><i class="spinta-fg" aria-hidden="true">${foglio('lato')}</i><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o">${giraOpz()}</div>${donaRiga()}`;
+  const giraPop = () => `<p class="spinta-m__h"><b>Manda sfuei a qualcuno</b><i class="spinta-fg" aria-hidden="true">${foglio('lato')}</i><span>È la nostra mappa: più siamo, più si riempie.</span></p><div class="gira__o">${giraOpz()}</div>${CAFFE ? '' : donaRiga()}`;
+  const donaPop = () => `<p class="spinta-m__h"><b>Offri un caffè a sfuei</b><i class="spinta-fg dona__tz" aria-hidden="true">${ART.tazzina || ''}</i><span>Niente pubblicità, niente dati venduti: qui si va avanti a caffè (o a tajut).</span></p><a class="sf-btn sf-btn--primary dona__b" id="donaP" href="${esc(DONA[0])}" target="_blank" rel="noopener noreferrer">${ART.tazzina || ''}offri un caffè</a><p class="spinta-m__n"><i class="ti ti-external-link" aria-hidden="true"></i><span>Si apre ${esc(DONA[1])}, un sito a parte. Sei tu a decidere quanto, e sfuei resta gratis lo stesso.</span></p>`;
   const instPop = () => { const pc = wide.matches, url = appUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
     return `<p class="spinta-m__h"><b>${pc ? 'Scarica sfuei' : 'Metti sfuei sul telefono'}</b><span>${pc ? 'Un’icona tra le tue app, e si apre in una finestra tutta sua. È gratis.' : 'Un’icona tra le tue app, e si apre a tutto schermo. È gratis.'}</span></p>${instCome(instStato(), 'instP')}${pc && url ? `<p class="spinta-m__n"><i class="ti ti-device-mobile" aria-hidden="true"></i><span>La vuoi sul telefono? Apri <b>${esc(url)}</b> dal telefono e tocca <b>Scarica</b>.</span></p>` : ''}`; };
   const chiudi = () => { clearTimeout(th); aperto = ''; fisso = false; menu.hidden = true; for (const x of K) B[x].setAttribute('aria-expanded', 'false'); };
   const apri = (k, pin) => { clearTimeout(th); if (B[k].hidden || !leg.offsetParent) return; if (stato) { clearTimeout(t2); mostra(''); prossimo(90000); }
-    aperto = k; fisso = !!pin; menu.dataset.k = k; menu.innerHTML = k === 'inst' ? instPop() : giraPop(); menu.hidden = false;
+    aperto = k; fisso = !!pin; menu.dataset.k = k; menu.innerHTML = k === 'inst' ? instPop() : k === 'dona' ? donaPop() : giraPop(); menu.hidden = false;
     for (const x of K) B[x].setAttribute('aria-expanded', String(x === k));
     const p = leg.offsetParent.getBoundingClientRect(), b = B[k].getBoundingClientRect(), w = menu.offsetWidth, x = Math.max(8, Math.min(b.right - p.left - w + 10, p.width - w - 8));
     menu.style.top = (b.bottom - p.top + 11) + 'px'; menu.style.left = x + 'px'; menu.style.right = 'auto'; menu.style.setProperty('--px', (b.right - larga(k) / 2 - p.left - x) + 'px');
@@ -1976,13 +1985,14 @@ if (conGoogle()) {
     b.addEventListener('pointerleave', ev => { if (!topo(ev)) return; clearTimeout(th); if (aperto && !fisso) th = setTimeout(chiudi, 340); }); }
   menu.addEventListener('pointerenter', ev => { if (topo(ev)) clearTimeout(th); });
   menu.addEventListener('pointerleave', ev => { if (topo(ev) && aperto && !fisso) { clearTimeout(th); th = setTimeout(chiudi, 340); } });
-  menu.onclick = ev => { if (ev.target.closest('[data-gira]')) setTimeout(chiudi, 0); };
+  menu.onclick = ev => { if (ev.target.closest('#donaP')) store.set('donaFatto', Date.now()); if (ev.target.closest('[data-gira], #donaP')) setTimeout(chiudi, 0); };
+  if ($('mascDice')) $('mascDice').onclick = ev => { ev.stopPropagation(); const k = $('mascDice').dataset.k; clearTimeout(t2); mostra(''); prossimo(90000); if (K.includes(k)) apri(k, true); };
   document.addEventListener('click', ev => { if (aperto && !ev.target.closest('#spintaM')) chiudi(); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && aperto) chiudi(); });
   const libero = () => (wide.matches || view === 'map') && !selected && !sceglie() && !$('sheetWrap').firstElementChild && $('intro').hidden && $('addMenu').hidden && !aperto && !document.hidden;
-  const serve = k => k === 'inst' ? puoInst() : Date.now() - store.get('giraFatto', 0) > 3 * 864e5;   /* chi l'ha appena fatta girare non viene richiamato per tre giorni */
+  const serve = k => k === 'inst' ? puoInst() : k === 'dona' ? Date.now() - store.get('donaFatto', 0) > 7 * 864e5 : Date.now() - store.get('giraFatto', 0) > 3 * 864e5;   /* chi l'ha appena fatta girare non viene richiamato per tre giorni */
   const prossimo = ms => { clearTimeout(t1); t1 = setTimeout(() => { if (!libero()) return prossimo(8000);
-    const ord = giro % 2 ? ['inst', 'gira'] : ['gira', 'inst'], k = ord.find(serve); giro++; if (!k) return prossimo(150000);
+    const ord = O.map((_, i) => O[(i + giro) % O.length]), k = ord.find(serve); giro++; if (!k) return prossimo(150000);
     mostra(k); clearTimeout(t2); t2 = setTimeout(() => { mostra(''); prossimo(giro < 2 ? 45000 : giro < 4 ? 90000 : 150000); }, 7000); }, ms); };
   addEventListener('resize', () => { chiudi(); posa(); }); if (window.ResizeObserver) { const ro = new ResizeObserver(posa); ro.observe(leg); ro.observe($('count')); }
   scrivi(); posa(); prossimo(store.get('intro', false) ? 9000 : 40000);   /* a chi apre sfuei per la prima volta si lascia il tempo di guardarla */

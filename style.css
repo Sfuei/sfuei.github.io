@@ -2346,3 +2346,29 @@ details.lore em{font-style:normal;font-weight:700;color:var(--ink)}
 :root .spinta-m__d .dona__tz{flex:0 0 26px;rotate:-7deg}
 @media (max-height:620px){:root .spinta-m__d{display:none}}
 :root .spinta-m__d a{color:inherit;text-decoration:underline wavy var(--hot) 2px;text-underline-offset:4px}
+
+/* ============ v46.18 · SOLO LA SCRITTA IN TESTATA, FACCINA SULLA MAPPA CHE OGNI TANTO PARLA (v46.19: CAFFÈ IN VISTA) ============ */
+@media (min-width:900px){:root:root:root .top .brand .lg-lab{height:58px;margin:-7px 0 -5px -3px}}
+:root .masc,:root .masc-dice{display:none}
+@media (min-width:900px){
+  :root .masc{position:absolute;z-index:3;display:block;left:9px;top:5px;width:46px;height:46px;rotate:-7deg;pointer-events:none}
+  :root .masc .lg-tile{display:block;width:100%;height:100%;overflow:visible}
+  :root:root .masc~#count{left:64px}
+  :root .masc-dice{position:absolute;z-index:3;left:66px;top:9px;display:block;padding:3px 14px 5px 13px;background:var(--field);border:2px solid var(--ink);border-radius:14px 16px 15px 4px;box-shadow:3px 3px 0 0 var(--hot);color:var(--ink);font-family:var(--font-hand);font-weight:700;font-size:23px;line-height:26px;white-space:nowrap;cursor:pointer;rotate:-1.5deg;transform-origin:0 100%;animation:masc-dice .42s cubic-bezier(.3,1.6,.5,1) both}
+  :root .masc-dice[hidden]{display:none}
+  :root .masc-dice::after{content:" →";color:var(--hot)}
+  #app.masc-parla #count{opacity:0;pointer-events:none}
+  #app.masc-parla .masc{animation:masc-salta .5s cubic-bezier(.3,1.6,.5,1) both}
+}
+@keyframes masc-dice{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
+@keyframes masc-salta{0%,100%{translate:0 0}40%{translate:0 -6px}}
+:root .masc .fg-occhi{transform-box:fill-box;transform-origin:50% 50%}
+:root:root .masc .fg-occhi{animation:fg-batte2 17.4s 2.6s ease-in-out infinite}
+:root:root .masc .fg-occhi ellipse{animation:fg-sbircia 17.4s 2.6s cubic-bezier(.5,0,.2,1) infinite}
+:root:root:root .masc.segue .fg-occhi ellipse{animation:none;transform:translate(calc(var(--ox,0) * 1px),calc(var(--oy,0) * 1px));transition:transform .16s ease-out}
+@media (prefers-reduced-motion:reduce){:root:root .masc .fg-occhi,:root:root .masc .fg-occhi ellipse,:root .masc-dice,#app.masc-parla .masc{animation:none}}
+:root .duo__b.is-dona{background:var(--postit)}
+:root .spinta-m[data-k="dona"]{box-shadow:5px 5px 0 0 var(--postit)}
+:root .spinta-m a.dona__b{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+:root .spinta-m__h .spinta-fg.dona__tz{width:40px;rotate:-7deg}
+:root .spinta-m__h .spinta-fg.dona__tz .art{width:100%;height:auto;scale:1}
